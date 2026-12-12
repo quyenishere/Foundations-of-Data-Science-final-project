@@ -1,0 +1,2123 @@
+---
+title: "Minute Maid vs. Citrus Hill"
+subtitle: "How well can we predict orange juice brand choice when customer loyalty is unknown?"
+author: "DS Pair"
+date: 2026-12-02
+date-format: "DD-MM-YYYY"
+lang: en
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: c/t
+    width: 1280
+    height: 720
+    margin: 0.06
+    theme: simple
+    transition: none
+    center: false
+    auto-stretch: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal { font-size: 26px; }
+        .reveal h2 { font-size: 1.45em; color: #1a3a5c; margin-bottom: 0.35em; }
+        .reveal ul, .reveal ol { margin-left: 1em; }
+        .reveal li { margin-bottom: 0.25em; }
+        .reveal #the-question { display: flex; flex-direction: column; }
+        .reveal .flow { display: grid; flex: 0 0 60%; grid-template-columns: 45% 10% 45%; align-items: stretch; min-height: 420px; margin: 10px 0 0; }
+        .reveal .flow-input, .reveal .flow-output { display: flex; flex-direction: column; justify-content: center; padding: 18px 24px; }
+        .reveal .flow h3 { margin: 0 0 18px; color: #1a3a5c; font-size: 1em; }
+        .reveal .chip-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .reveal .chip { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: 8px 10px; border: 1px solid #d5dee8; border-radius: 9px; background: #fff; color: #334155; font-size: 0.72em; line-height: 1.2; text-align: center; }
+        .reveal .chip.off { grid-column: 1 / -1; border-color: #d8dce1; background: #f0f1f3; color: #858b92; }
+        .reveal .chip.off del { text-decoration: line-through; }
+        .reveal .flow-process { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #1f77b4; text-align: center; }
+        .reveal .flow-arrow { font-size: 3.5em; line-height: 1; }
+        .reveal .flow-process small { margin-top: 12px; color: #64748b; font-size: 0.62em; line-height: 1.3; }
+        .reveal .flow-output { gap: 12px; }
+        .reveal .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-left: 6px solid; border-radius: 8px; font-size: 0.9em; }
+        .reveal .brand.ch { border-color: #1f77b4; background: rgba(31, 119, 180, 0.1); color: #1f77b4; }
+        .reveal .brand.mm { border-color: #ff7f0e; background: rgba(255, 127, 14, 0.12); color: #ff7f0e; }
+        .reveal .brand span { color: #475569; font-size: 0.72em; }
+        .reveal .share-label { margin: 2px 0 6px; color: #64748b; font-size: 0.62em; }
+        .reveal .share-bar { display: flex; overflow: hidden; min-height: 34px; border-radius: 7px; color: #fff; font-size: 0.65em; font-weight: 700; }
+        .reveal .share-ch, .reveal .share-mm { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+        .reveal .share-ch { width: 61%; background: #1f77b4; }
+        .reveal .share-mm { width: 39%; background: #ff7f0e; }
+        .reveal .facts { position: absolute; right: 0; bottom: 40px; left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .reveal .facts > div { display: flex; align-items: center; padding: 8px 12px; border-radius: 6px; background: #f3f5f7; color: #59636e; font-size: 0.62em; line-height: 1.3; }
+        .reveal .facts .bar-fact { border-left: 4px solid #1f77b4; background: #eaf3f9; color: #405466; }
+        @media screen and (max-width: 760px) {
+          .reveal #the-question { display: block; }
+          .reveal .flow { grid-template-columns: 1fr; min-height: 0; }
+          .reveal .flow-arrow { padding: 8px 0; }
+          .reveal .facts { position: static; grid-template-columns: 1fr; }
+        }
+        .reveal .store-evidence { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .reveal .store-evidence > img { display: block; width: 100%; max-width: none; max-height: none; height: auto; }
+        .reveal .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; align-items: stretch; }
+        .reveal .store-insight { display: flex; flex-direction: column; justify-content: center; min-height: 100px; box-sizing: border-box; background: #eef4fa; border-radius: 10px; padding: 10px 14px; }
+        .reveal .store-insight p { margin: 0.2em 0; font-size: 0.72em; line-height: 1.25; }
+        .reveal .store-insight .insight-label { color: #1f77b4; font-size: 0.62em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+        .reveal .store-insight .insight-value { display: block; color: #1f77b4; font-size: 1.6em; line-height: 1.1; }
+        .reveal .store-insight.promotions p { font-size: 0.8em; }
+        .reveal .store-insight.caveat { background: #f6f7f9; border-left: 5px solid #1f77b4; }
+        @media screen and (max-width: 760px) {
+          .reveal .row3 { grid-template-columns: 1fr; }
+        }
+        #relative-price-the-comparison-matters-not-the-level {
+          display: flex;
+          flex-direction: column;
+        }
+        #relative-price-the-comparison-matters-not-the-level > img {
+          display: block;
+          margin-bottom: 38px !important;
+        }
+        #from-raw-data-to-a-fair-comparison h2 {
+          margin-bottom: 24px;
+        }
+        #q2-a-10-dearer-ch-roughly-halves-its-odds > img {
+          display: block;
+          margin-bottom: 28px !important;
+        }
+        #q2-a-10-dearer-ch-roughly-halves-its-odds > ul {
+          margin-top: 0;
+          font-size: 0.78em;
+          line-height: 1.25;
+        }
+        #q2-a-10-dearer-ch-roughly-halves-its-odds > ul li {
+          margin-top: 0.15em;
+          margin-bottom: 0.15em;
+        }
+        .reveal .pipeline {
+          display: flex;
+          align-items: center;
+          width: 100%;
+          min-height: 320px;
+          gap: 12px;
+          margin: 10px 0 18px;
+        }
+        .reveal .step {
+          display: flex;
+          flex: 1 1 0;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          min-height: 118px;
+          box-sizing: border-box;
+          padding: 14px 18px;
+          border-radius: 10px;
+          background: #eef4fa;
+          color: #334155;
+          text-align: center;
+        }
+        .reveal .step .big-number {
+          display: block;
+          font-size: 1.6em;
+          font-weight: 700;
+          line-height: 1.1;
+        }
+        .reveal .step .step-label {
+          display: block;
+          margin-top: 6px;
+          font-size: 0.7em;
+          line-height: 1.25;
+        }
+        .reveal .pipeline .arrow {
+          display: flex;
+          flex: 0 0 92px;
+          flex-direction: column;
+          align-items: center;
+          color: #9aa0a6;
+          font-size: 1.6em;
+          line-height: 1;
+          text-align: center;
+        }
+        .reveal .pipeline .arrow small {
+          margin-bottom: 6px;
+          color: #9aa0a6;
+          font-size: 0.42em;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .reveal .pipeline-end {
+          display: flex;
+          flex: 1.6 1 0;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .reveal .pipeline-end .step {
+          min-height: 145px;
+          align-items: flex-start;
+          text-align: left;
+        }
+        .reveal .pipeline-end .step .big-number {
+          font-size: 1.45em;
+        }
+        .reveal .pipeline-end .step .step-label {
+          max-width: 260px;
+          font-size: 0.78em;
+          line-height: 1.35;
+        }
+        .reveal .step.train {
+          background: #1f77b4;
+          color: #fff;
+        }
+        .reveal .step.test {
+          border: 1px dashed #a5adb7;
+          background: #f0f1f3;
+          color: #59636e;
+        }
+        .reveal .row2 {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+          width: 100%;
+          margin-top: 12px;
+        }
+        .reveal .row2 .box {
+          min-height: 160px;
+          box-sizing: border-box;
+          padding: 10px 14px;
+          border-radius: 8px;
+          background: #eef4fa;
+          color: #334155;
+          font-size: 0.8em;
+        }
+        .reveal .row2 .box h3 {
+          margin: 0 0 7px;
+          font-size: 1em;
+        }
+        .reveal .row2 .box p {
+          margin: 4px 0;
+          line-height: 1.25;
+        }
+        .reveal .row2 .box.no-leakage {
+          border-left: 5px solid #1f77b4;
+        }
+        #conclusion .conclusion-cards {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 24px;
+          margin-top: 0;
+        }
+        #conclusion .conclusion-card {
+          min-height: 340px;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          padding: 14px 16px;
+          border-radius: 10px;
+          background: #eef4fa;
+          text-align: center;
+        }
+        #conclusion .conclusion-card strong {
+          color: #1f77b4;
+          font-size: 1.8em;
+          line-height: 1.05;
+        }
+        #conclusion .conclusion-card p {
+          margin: 8px 0 0;
+          font-size: 0.75em;
+          line-height: 1.25;
+        }
+        #conclusion .conclusion-card .card-detail {
+          margin-top: 5px;
+          color: #64748b;
+          font-size: 0.65em;
+          line-height: 1.25;
+        }
+        #conclusion .section-label {
+          margin: 0 0 10px;
+          color: #7a8188;
+          font-size: 0.68em;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+        }
+        #conclusion .limitations {
+          margin-top: 0;
+        }
+        #conclusion .limit-chips {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 18px;
+        }
+        #conclusion .limit-chips .chip {
+          box-sizing: border-box;
+          min-height: 95px;
+          padding: 12px 14px;
+          background: #f1f3f4;
+          border: 0;
+          border-left: 4px solid #ff7f0e;
+          border-radius: 8px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          font-size: 0.82em;
+          line-height: 1.2;
+          text-align: left;
+        }
+        #conclusion .limit-chip-title {
+          display: block;
+          font-weight: 700;
+          color: #475569;
+          font-size: 1em;
+        }
+        #conclusion .limit-chip-detail {
+          display: block;
+          margin-top: 7px;
+          color: #7a8188;
+          font-size: 0.78em;
+          font-weight: 400;
+        }
+        #conclusion .conclusion-note {
+          margin: 10px 0 0;
+        }
+        #conclusion .closing-line {
+          margin: 0;
+          color: #1a3a5c;
+          font-size: 1.1em;
+          font-weight: 700;
+          text-align: center;
+        }
+        #conclusion .conclusion {
+          display: flex;
+          flex-direction: column;
+          gap: 28px;
+          box-sizing: border-box;
+        }
+        @media screen and (max-width: 760px) {
+          .reveal .pipeline { flex-wrap: wrap; }
+          .reveal .pipeline .arrow { flex-basis: 48px; }
+          .reveal .row2 { grid-template-columns: 1fr; }
+        }
+        .reveal .note { display: block; background: #f6f7f9; border-left: 5px solid #1f77b4; padding: 10px 16px; font-size: 0.85em; margin-top: 12px; }
+        .reveal .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 18px 0; }
+        .reveal .box { background: #fbf3ec; border-left: 5px solid #ff7f0e; border-radius: 8px; padding: 12px 18px; font-size: 0.9em; }
+        .reveal .box p { margin: 0.2em 0; }
+        .reveal table { font-size: 0.72em; }
+        .reveal .smaller table { font-size: 0.8em; }
+        .reveal table th, .reveal table td { padding: 4px 10px !important; }
+        .reveal .cell-output-display { margin: 0; }
+        .reveal img { margin: 0 auto !important; }
+        #appendix {
+          text-align: center;
+        }
+        .reveal .question-footer {
+          position: fixed;
+          z-index: 20;
+          bottom: 8px;
+          left: 76px;
+          right: 88px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 14px;
+          padding: 5px 10px;
+          border: 1px solid rgba(100, 116, 139, 0.25);
+          border-radius: 6px;
+          background: rgba(248, 250, 252, 0.94);
+          color: #475569;
+          font: 12px/1.3 sans-serif;
+        }
+        .question-footer .footer-toc,
+        .question-footer .footer-related {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          white-space: nowrap;
+        }
+        .question-footer .footer-label {
+          color: #64748b;
+          font-weight: 600;
+        }
+        .question-footer a {
+          color: #475569;
+          text-decoration: none;
+        }
+        .question-footer a:hover,
+        .question-footer a:focus-visible {
+          color: #0f172a;
+          text-decoration: underline;
+        }
+        .question-footer a[aria-current="location"] {
+          color: #0f172a;
+          font-weight: 700;
+        }
+        .question-footer .footer-related {
+          border-left: 1px solid rgba(100, 116, 139, 0.3);
+          padding-left: 12px;
+        }
+        @media screen and (max-width: 760px) {
+          .reveal .question-footer {
+            left: 12px;
+            right: 12px;
+            bottom: 42px;
+            gap: 8px;
+            font-size: 11px;
+          }
+          .question-footer .footer-related {
+            display: none;
+          }
+          .question-footer .footer-toc {
+            gap: 12px;
+          }
+        }
+        html.print-pdf .reveal .question-footer {
+          display: none;
+        }
+        /* ===== layout overrides (spacing + readable text) ===== */
+        .reveal h2 { margin: 0 0 22px !important; line-height: 1.15; }
+        .reveal .slides section:not(#title-slide):not(#appendix) > h2 { color: #155a8a; }
+        .reveal .body { display: flex; flex-direction: column; gap: 26px; height: 590px; box-sizing: border-box; }
+        .reveal .body img.fig { display: block; margin: 0 auto !important; max-width: 100%; object-fit: contain; }
+        .reveal .body .bullets ul { margin: 0 0 0 1.1em; font-size: 0.85em; line-height: 1.35; }
+        .reveal .body .bullets li { margin: 0 0 0.45em; }
+        .reveal .note.takeaway { margin: 0; font-size: 0.85em; line-height: 1.35; padding: 14px 20px; background: #eef4fa; border-left: 6px solid #1f77b4; border-radius: 6px; }
+        .reveal code { font-size: 0.92em; }
+        
+        /* slide 2 */
+        .reveal .body-q { gap: 22px; justify-content: space-between; }
+        .reveal .body-q .flow { flex: 1 1 auto; min-height: 0; margin: 0; align-items: center; }
+        .reveal .body-q .flow h3 { font-size: 1.05em; margin-bottom: 16px; text-align: center; }
+        .reveal .body-q .chip { font-size: 0.85em; min-height: 58px; }
+        .reveal .body-q .flow-process small { font-size: 0.75em; }
+        .reveal .body-q .brand { font-size: 1em; padding: 16px 18px; }
+        .reveal .body-q .brand span { font-size: 0.75em; }
+        .reveal .body-q .share-label { font-size: 0.75em; margin-top: 6px; }
+        .reveal .body-q .share-bar { font-size: 0.8em; min-height: 42px; }
+        .reveal .body-q .facts { position: static; gap: 16px; }
+        .reveal .body-q .facts > div { font-size: 0.78em; padding: 16px 18px; border-radius: 8px; color: #334155; }
+        
+        /* slide 3 */
+        .reveal .fig-store { height: 375px; width: auto; }
+        .reveal .body .row3 { gap: 22px; margin: 0; }
+        .reveal .body .store-insight { min-height: 125px; padding: 14px 18px; }
+        .reveal .body .store-insight p { font-size: 0.8em; }
+        .reveal .body .store-insight .insight-label { font-size: 0.7em; }
+        .reveal .body .store-insight .insight-value { font-size: 1.7em; }
+        .reveal .body .store-insight.promotions p { font-size: 0.85em; }
+        
+        /* slide 4 */
+        .reveal .fig-wide { height: 380px; width: auto; }
+        
+        /* slide 5 */
+        .reveal #from-raw-data-to-a-fair-comparison > .body { margin-top: 1em; }
+        .reveal .pipe { display: flex; align-items: stretch; gap: 14px; height: 300px; }
+        .reveal .pstep { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+          background: #eef4fa; border-radius: 12px; padding: 16px 18px; color: #1a3a5c; box-sizing: border-box; }
+        .reveal .pnum { font-size: 1.7em; font-weight: 700; line-height: 1.1; }
+        .reveal .plab { font-size: 0.8em; color: #475569; margin-top: 8px; line-height: 1.3; }
+        .reveal .parrow { flex: 0 0 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #9aa0a6; }
+        .reveal .parrow span { font-size: 2.2em; line-height: 1; }
+        .reveal .parrow small { font-size: 0.68em; color: #64748b; margin-top: 4px; white-space: nowrap; }
+        .reveal .pend { flex: 1.5 1 0; display: flex; flex-direction: column; gap: 14px; }
+        .reveal .pend .pstep { align-items: flex-start; text-align: left; padding: 14px 22px; }
+        .reveal .pend .pnum { font-size: 1.35em; }
+        .reveal .pend .plab { margin-top: 6px; }
+        .reveal .pstep.train { background: #1f77b4; color: #fff; }
+        .reveal .pstep.train .plab { color: #e6f0f8; }
+        .reveal .pstep.test { background: #f3f4f6; border: 2px dashed #b4bcc6; color: #475569; }
+        .reveal .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1 1 auto; }
+        .reveal .card { background: #f6f8fa; border-radius: 10px; padding: 18px 22px; border-left: 6px solid #9aa0a6; font-size: 0.88em; }
+        .reveal .card.accent { border-left-color: #1f77b4; background: #eef4fa; }
+        .reveal .card h3 { margin: 0 0 10px; font-size: 1.05em; color: #1a3a5c; }
+        .reveal .card p { margin: 6px 0; line-height: 1.3; }
+        
+        /* slide 6 */
+        .reveal .fig-forest { height: 380px; width: auto; }
+        .reveal .caption { margin: 0 0 8px; font-size: 0.75em; color: #64748b; }
+        
+        /* slide 7 */
+        .reveal .grid2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 22px; flex: 1 1 auto; }
+        .reveal .wcard { display: flex; gap: 18px; align-items: center; background: #fbf3ec; border-radius: 12px; padding: 20px 24px; border-left: 6px solid #ff7f0e; }
+        .reveal .wnum { flex: 0 0 52px; height: 52px; border-radius: 50%; background: #ff7f0e; color: #fff; font-weight: 700; font-size: 1.1em;
+          display: flex; align-items: center; justify-content: center; }
+        .reveal .wcard h3 { margin: 0 0 8px; font-size: 1.05em; color: #1a3a5c; }
+        .reveal .wcard p { margin: 0; font-size: 0.85em; line-height: 1.35; color: #334155; }
+        
+        /* slide 8 + 13 */
+        .reveal .figpair { display: flex; justify-content: center; align-items: center; gap: 48px; height: 400px; }
+        .reveal .figpair img.fig { height: 100%; width: auto; margin: 0 !important; }
+        .reveal .figpair.test { height: 410px; gap: 60px; }
+        
+        /* slide 9 */
+        .reveal .body-row { flex-direction: row; align-items: center; gap: 44px; }
+        .reveal .fig-ablation { height: 470px; width: auto; margin: 0 !important; }
+        .reveal .issues { margin: 0; padding-left: 1.3em; font-size: 0.88em; line-height: 1.3; }
+        .reveal .issues li { margin-bottom: 0.7em; }
+        
+        /* slide 10 */
+        .reveal .wf { display: flex; align-items: stretch; gap: 12px; height: 270px; }
+        .reveal .wstep { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px;
+          background: #fff; border: 2px solid #cfdcea; border-radius: 12px; padding: 14px 12px; box-sizing: border-box; flex: 1 1 0; }
+        .reveal .wstep.start { flex: 0 0 165px; background: #eef4fa; border-color: #eef4fa; }
+        .reveal .wstep.end { flex: 0 0 165px; background: #1f77b4; border-color: #1f77b4; color: #fff; }
+        .reveal .wstep.end .wk, .reveal .wstep.end .wsm { color: #fff; }
+        .reveal .wk { font-weight: 700; font-size: 0.8em; color: #1a3a5c; line-height: 1.2; }
+        .reveal .wbig { font-size: 1.6em; font-weight: 700; color: #1f77b4; line-height: 1; }
+        .reveal .wsm { font-size: 0.68em; color: #475569; line-height: 1.3; }
+        .reveal .wn { width: 34px; height: 34px; border-radius: 50%; background: #1f77b4; color: #fff; font-weight: 700; font-size: 0.75em;
+          display: flex; align-items: center; justify-content: center; }
+        .reveal .warrow { display: flex; align-items: center; color: #9aa0a6; font-size: 1.8em; }
+        .reveal .warrow.sm { font-size: 1.3em; }
+        .reveal .wloop { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; background: #f3f7fb; border: 2px dashed #9fbad6;
+          border-radius: 14px; padding: 12px 14px 14px; }
+        .reveal .wloop-label { font-size: 0.68em; font-weight: 700; color: #1f77b4; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; }
+        .reveal .wloop-steps { display: flex; gap: 8px; flex: 1 1 auto; }
+        
+        /* slide 11 */
+        .reveal .fig-models { height: 420px; width: auto; }
+        
+        /* slide 12 */
+        .reveal table.nice { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.85em; border-radius: 12px; overflow: hidden;
+          box-shadow: 0 0 0 1px #dfe6ee; margin: 0; flex: 1 1 auto; }
+        .reveal table.nice th { background: #1a3a5c; color: #fff; text-align: left; padding: 14px 20px !important; font-weight: 700; border: 0; }
+        .reveal table.nice td { padding: 16px 20px !important; border: 0; border-top: 1px solid #e5ebf1; vertical-align: middle; line-height: 1.3; }
+        .reveal table.nice tbody tr:nth-child(even) td { background: #f6f9fc; }
+        .reveal table.nice td.c1 { font-weight: 700; color: #1a3a5c; white-space: nowrap; }
+        .reveal table.nice td.c3 { white-space: nowrap; }
+        .reveal .pill { display: inline-block; padding: 5px 14px; border-radius: 999px; background: #e8eef5; color: #334155; font-weight: 600; font-size: 0.92em; }
+        .reveal .pill em { font-style: normal; font-weight: 400; color: #64748b; }
+        .reveal .pill.good { background: #dff0e3; color: #1d6b34; }
+        .reveal .pill.bad { background: #fde8d7; color: #a2510b; }
+        
+        /* slide 14 */
+        .reveal .concl { display: flex; flex-direction: column; gap: 28px; height: auto; }
+        #conclusion .conclusion-cards { margin-top: 0; gap: 24px; }
+        #conclusion .conclusion-card { min-height: 340px; }
+        #conclusion .conclusion-card p { font-size: 0.8em; }
+        #conclusion .conclusion-card .card-detail { font-size: 0.7em; }
+        #conclusion .section-label { font-size: 0.72em; margin: 0 0 10px; }
+        #conclusion .limit-chips { gap: 18px; }
+        #conclusion .limit-chips .chip { min-height: 95px; font-size: 0.8em; }
+        #conclusion .limit-chip-detail { font-size: 0.85em; color: #64748b; }
+        #conclusion .closing-line { margin: 0; font-size: 1.15em; font-weight: 700; color: #1a3a5c; text-align: center; }
+        
+        /* ===== pass 2 ===== */
+        .reveal .body-q { justify-content: center; gap: 44px; }
+        .reveal .body-q .flow { flex: 0 0 auto; }
+        .reveal .body-q .chip { font-size: 0.9em; min-height: 70px; }
+        .reveal .body-q .brand { padding: 20px 20px; }
+        .reveal .body-q .share-bar { min-height: 48px; }
+        .reveal .fig-wide { height: 420px; }
+        .reveal .body .bullets ul { font-size: 0.88em; }
+        .reveal .pipe { height: 320px; }
+        .reveal .body .cards2 { flex: 0 0 auto; }
+        .reveal .card { min-height: 165px; font-size: 0.95em; box-sizing: border-box; }
+        .reveal .fig-ablation { height: 500px; }
+        .reveal .issues { font-size: 0.95em; }
+        .reveal .wf { height: 300px; }
+        .reveal .wk { font-size: 0.88em; }
+        .reveal .wsm { font-size: 0.74em; }
+        .reveal .body .wf + .bullets ul { font-size: 0.9em; }
+        .reveal .body .wf + .bullets li { margin-bottom: 0.7em; }
+        .reveal .figpair { height: 440px; }
+        .reveal .figpair.test { height: 440px; }
+        .reveal .fig-models { height: 445px; }
+        /* ===== pass 3 ===== */
+        .reveal .figpair { height: 420px; gap: 40px; }
+        .reveal .body-row { height: 545px; }
+        .reveal .wf { height: 330px; }
+        .reveal .body .wf + .bullets ul { font-size: 0.95em; }
+        .reveal .fig-forest { height: 400px; }
+        .reveal #q3-corrected-workflow > .body { margin-top: 1em; }
+        .reveal #q3-corrected-workflow .wf { margin-bottom: 1em; }
+        
+        /* ===== appendix (slides 16-23): larger, legible text ===== */
+        .reveal section[id^="a."] h2 { margin-bottom: 26px !important; }
+        .reveal section[id^="a."] ul { font-size: 23px !important; line-height: 1.38; margin-left: 1em; }
+        .reveal section[id^="a."] li { margin-bottom: 14px; }
+        .reveal section[id^="a."] p { font-size: 22px !important; line-height: 1.4; margin-top: 22px; }
+        .reveal section[id="a.7-data-checks"] .columns > .column > p:first-child { text-align: center; }
+        .reveal section[id="a.7-data-checks"] > p { margin-top: 2em !important; }
+        .reveal section[id="a.8-why-the-unpruned-trees-log-loss-is-so-poor"] > p { margin-top: 2em !important; }
+        .reveal section[id^="a."] h3, .reveal section[id^="a."] .column > p:first-child strong { font-size: 22px; }
+        .reveal section[id^="a."] table { font-size: 21px !important; border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: hidden;
+          box-shadow: 0 0 0 1px #dfe6ee; margin: 0 auto !important; }
+        .reveal section[id^="a."] table th { background: #1a3a5c; color: #fff !important; padding: 10px 18px !important; border: 0 !important; text-align: left; }
+        .reveal section[id^="a."] table td { padding: 9px 18px !important; border: 0 !important; border-top: 1px solid #e5ebf1 !important; }
+        .reveal section[id^="a."] table tbody tr:nth-child(even) td { background: #f6f9fc; }
+        .reveal section[id^="a."] table tbody th { background: #eef4fa; color: #1a3a5c !important; }
+        .reveal section[id^="a."] table thead tr + tr th { background: #eef4fa; color: #1a3a5c !important; }
+        /* the two big tables need a little less to fit */
+        .reveal section[id^="a.5"] table { font-size: 19px !important; }
+        .reveal section[id^="a.5"] table th, .reveal section[id^="a.5"] table td { padding: 6px 14px !important; }
+        .reveal section[id^="a.6"] table { font-size: 17px !important; }
+        .reveal section[id^="a.6"] table th, .reveal section[id^="a.6"] table td { padding: 6px 10px !important; line-height: 1.25; }
+        .reveal section[id^="a.7"] table { font-size: 19px !important; }
+        .reveal section[id^="a.7"] table th, .reveal section[id^="a.7"] table td { padding: 7px 14px !important; }
+        .reveal section[id^="a.6"] table { font-size: 16.5px !important; }
+        .reveal section[id^="a.6"] table th, .reveal section[id^="a.6"] table td { padding: 4px 10px !important; line-height: 1.2; }
+        .reveal section[id^="a.6"] h2 { margin-bottom: 18px !important; }
+        /* ===== figure cells: same sizes as the presented deck ===== */
+        .reveal .body .cell, .reveal .body .cell-output-display, .reveal .body .cell-output-display > div,
+        .reveal .body figure, .reveal .body figure p { margin: 0 !important; padding: 0 !important; }
+        .reveal .body .cell img { display: block; margin: 0 auto !important; width: auto; max-width: 100%; max-height: none; object-fit: contain; }
+        .reveal .store-fig img { height: 375px; }
+        .reveal .wide-fig img { height: 420px; }
+        .reveal .forest-fig img { height: 400px; }
+        .reveal .ablation-fig img { height: 500px; }
+        .reveal .models-fig img { height: 445px; }
+        .reveal .figpair > .cell { flex: 0 0 auto; }
+        .reveal .figpair .cell img { height: 420px; max-width: none; }
+        .reveal .figpair.test .cell img { height: 440px; }
+        .reveal .body-row > .cell { flex: 0 0 auto; }
+        /* ===== A.9 annotated code ===== */
+        .reveal section[id^="a.9"] pre { width: 100%; margin: 8px 0 0; box-shadow: none; border: 1px solid #dfe6ee; border-radius: 10px; }
+        .reveal section[id^="a.9"] pre code { font-size: 16px !important; line-height: 1.4; max-height: none; padding: 12px 16px; }
+        .reveal section[id^="a.9"] div.sourceCode { margin: 0; }
+        .reveal section[id^="a.9"] p:first-of-type { margin-top: 0; }
+        .reveal section[id^="a.9"] .note.takeaway { margin-top: 18px; font-size: 20px !important; }
+        /* ===== question slides ===== */
+        .reveal section[id$="-question"] .prompt { margin-top: 10px; padding: 26px 32px; background: #eef4fa; border-left: 6px solid #1f77b4; border-radius: 8px;
+          font-size: 0.9em; line-height: 1.5; color: #1e293b; }
+        .reveal section[id$="-question"] .prompt code { font-size: 0.9em; }
+        .reveal .prompt-note { margin-top: 18px; font-size: 0.75em; color: #64748b; }
+        .reveal .body-q .flow-note { margin: -6px 0 6px; font-size: 0.75em; line-height: 1.35; }
+        .reveal .forest-fig img { height: 340px; }
+        .reveal .store-insight.caveat p { font-size: 0.8em; line-height: 1.3; }
+        /* ===== fit fixes after the text rewrite ===== */
+        #conclusion .conclusion-card { min-height: 235px; }
+        #q3-what-the-comparison-taught-us table.nice { font-size: 0.8em; }
+        #q3-what-the-comparison-taught-us table.nice td { padding: 11px 18px !important; }
+        #q3-what-the-comparison-taught-us table.nice th { padding: 11px 18px !important; }
+        #q3-what-the-comparison-taught-us .body { gap: 20px; }
+        /* ===== question and conclusion slides are level-1 sections: style them like normal slides ===== */
+        .reveal .slides section:is(#q1-question, #q2-question, #q3-question, #conclusion) { text-align: left; }
+        .reveal .slides section:is(#q1-question, #q2-question, #q3-question, #conclusion) > h1 {
+          font-size: 1.45em; color: #155a8a; text-align: left; margin: 0 0 22px !important; line-height: 1.15;
+          text-transform: none; letter-spacing: normal; font-weight: 700; }
+        /* ===== slide 2: both columns start at the top, headings level ===== */
+        .reveal .body-q .flow { align-items: start; }
+        .reveal .body-q .flow-input, .reveal .body-q .flow-output { justify-content: flex-start; padding-top: 0; }
+        .reveal .body-q .flow-process { align-self: center; }
+        .reveal .body-q .flow-note { text-align: center; margin: -6px 0 14px; }
+        .reveal .body-q .flow h3 { margin-bottom: 10px; }
+        /* keep the question and conclusion slides top-aligned like the others */
+        .reveal .slides section:is(#q1-question, #q2-question, #q3-question, #conclusion) { top: 0 !important; }
+        /* ===== slide 2: row-by-row alignment of the two columns ===== */
+        .reveal .body-q .flow-input, .reveal .body-q .flow-output { padding: 0 24px; gap: 0; }
+        .reveal .body-q .flow h3 { margin: 0 0 8px; line-height: 1.2; }
+        .reveal .body-q .flow-note { margin: 0 0 18px !important; height: 26px; line-height: 26px; font-size: 0.72em; text-align: center; white-space: nowrap; }
+        .reveal .body-q .chip-list { gap: 12px; }
+        .reveal .body-q .chip { height: 72px; min-height: 0; box-sizing: border-box; margin: 0; }
+        .reveal .body-q .flow-output .brand { height: 72px; box-sizing: border-box; margin: 0 0 12px; padding: 0 20px; }
+        .reveal .body-q .flow-output .share { height: 72px; display: flex; flex-direction: column; justify-content: flex-end; }
+        .reveal .body-q .flow-output .share-label { margin: 0 0 6px; line-height: 1.2; }
+        .reveal .body-q .share-bar { height: 44px; min-height: 0; }
+        /* ===== code appendix ===== */
+        .reveal section.code-slide h2 { margin-bottom: 10px !important; }
+        .reveal section.code-slide pre { width: 100%; margin: 4px 0 0; box-shadow: none; border: 1px solid #dfe6ee; border-radius: 10px; }
+        .reveal section.code-slide pre code { font-size: 14px !important; line-height: 1.38; max-height: none; padding: 10px 14px; }
+        .reveal section.code-slide div.sourceCode { margin: 0; }
+        .reveal section.code-slide ul { font-size: 19px !important; line-height: 1.35; margin-top: 12px; }
+        .reveal section.code-slide li { margin-bottom: 6px; }
+        .reveal section.code-slide .backlink { position: absolute; top: 6px; right: 0; font-size: 15px; color: #64748b; }
+        .reveal section[id^="a.9-tools"] .note.takeaway { font-size: 22px !important; }
+        .reveal section[id="code-appendix"] { text-align: center; }
+        .reveal section.code-slide pre code { font-size: 16px !important; }
+        .reveal section.code-slide:is([id^="b.7"], [id^="b.8"]) pre code { font-size: 14.5px !important; }
+        </style>
+    include-after-body:
+      text: |
+        <nav class="question-footer" aria-label="Presentation contents">
+          <div class="footer-toc">
+            <span class="footer-label">Contents</span>
+            <a href="#q1-question" data-footer-section="overview">Q1</a>
+            <a href="#q2-question" data-footer-section="q2">Q2</a>
+            <a href="#q3-question" data-footer-section="q3">Q3</a>
+            <a href="#appendix" data-footer-section="appendix">Appendix</a>
+          </div>
+          <div class="footer-related" aria-label="Related appendix slides">
+            <span class="footer-label">Appendix:</span>
+            <span class="footer-links"></span>
+          </div>
+        </nav>
+        <script>
+          (function () {
+            const footer = document.querySelector(".question-footer");
+            document.querySelector(".reveal").appendChild(footer);  // place the bar inside the deck
+            const relatedLinks = footer.querySelector(".footer-links");
+            const tocLinks = footer.querySelectorAll("[data-footer-section]");
+            const appendixLinks = {
+              overview: [
+                ["#a.1-choices-we-made-but-did-not-present", "A.1 Choices"],
+                ["#a.2-methods-we-deliberately-left-out", "A.2 Methods"],
+                ["#a.3-course-concepts-behind-the-analysis", "A.3 Concepts"],
+                ["#a.7-data-checks", "A.7 Checks"]
+              ],
+              q2: [
+                ["#a.4-odds-ratio-table-q2", "A.4 Odds ratios"]
+              ],
+              q3: [
+                ["#a.5-full-cross-validation-results-q3", "A.5 CV results"],
+                ["#a.6-hyperparameters-chosen-in-each-outer-fold", "A.6 Tuning"],
+                ["#a.9-the-given-code-annotated", "A.8 Given code"]
+              ],
+              appendix: [
+                ["#q1-question", "Back to slides"],
+                ["#code-appendix", "Code appendix"]
+              ]
+            };
+        
+            const codeFor = {
+              "the-question": ["#b.1-code-loading-cleaning-and-splitting", "Code: B.1"],
+              "from-raw-data-to-a-fair-comparison": ["#b.1-code-loading-cleaning-and-splitting", "Code: B.1"],
+              "store-matters-most-specials-work-as-expected": ["#b.2-code-purchases-by-store-and-special-offers", "Code: B.2"],
+              "relative-price-the-comparison-matters-not-the-level": ["#b.3-code-relative-price", "Code: B.3"],
+              "q2-a-10-dearer-ch-roughly-halves-its-odds": ["#b.4-code-the-q2-logistic-regression", "Code: B.4"],
+              "q2-clearly-better-than-the-reference-but-modest": ["#b.5-code-q2-cross-validation-and-baseline", "Code: B.5"],
+              "q3-the-given-codes-score-of-0.41-cannot-be-trusted": ["#b.6-code-testing-the-given-code", "Code: B.6"],
+              "q3-corrected-workflow": ["#b.7-code-corrected-preprocessing", "Code: B.7"],
+              "q3-every-sensible-model-lands-within-noise-of-q2": ["#b.8-code-candidate-models-and-nested-cv", "Code: B.8"],
+              "q3-what-the-comparison-taught-us": ["#b.8-code-candidate-models-and-nested-cv", "Code: B.8"],
+              "final-model-on-the-untouched-test-set": ["#b.9-code-final-test-evaluation", "Code: B.9"]
+            };
+        
+            function updateFooter() {
+              const slide = Reveal.getCurrentSlide();
+              if (!slide) return;
+        
+              let section = "overview";
+              if (slide.id === "appendix" || slide.id === "code-appendix" || slide.id.startsWith("a.") || slide.id.startsWith("b.")) {
+                section = "appendix";
+              } else if (slide.id.startsWith("q2-")) {
+                section = "q2";
+              } else if (
+                slide.id.startsWith("q3-") ||
+                slide.id === "final-model-on-the-untouched-test-set" ||
+                slide.id === "conclusion"
+              ) {
+                section = "q3";
+              }
+        
+              tocLinks.forEach(function (link) {
+                if (link.dataset.footerSection === section) {
+                  link.setAttribute("aria-current", "location");
+                } else {
+                  link.removeAttribute("aria-current");
+                }
+              });
+        
+              relatedLinks.replaceChildren();
+              appendixLinks[section].forEach(function (item, index) {
+                if (index > 0) relatedLinks.appendChild(document.createTextNode(" · "));
+                const link = document.createElement("a");
+                link.href = item[0];
+                link.textContent = item[1];
+                relatedLinks.appendChild(link);
+              });
+              const code = codeFor[slide.id];
+              if (code) {
+                relatedLinks.appendChild(document.createTextNode(" · "));
+                const link = document.createElement("a");
+                link.href = code[0];
+                link.textContent = code[1];
+                link.style.fontWeight = "700";
+                relatedLinks.appendChild(link);
+              }
+            }
+        
+            Reveal.on("ready", updateFooter);
+            Reveal.on("slidechanged", updateFooter);
+            if (Reveal.isReady()) updateFooter();
+          })();
+        </script>
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Question 1: Explore the data {#q1-question}
+
+<!-- All analysis code runs hidden below: Q1 and Q2 from Question_B_combined.qmd, Q3 from the
+     five-model notebook. Every number and chart on the slides is computed from it. -->
+
+```{python}
+#| label: analysis-q1
+#| include: false
+import warnings
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
+import statsmodels.api as sm
+from sklearn.model_selection import (train_test_split, StratifiedKFold,
+                                     cross_validate, GridSearchCV)
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import (OneHotEncoder, StandardScaler,
+                                   PolynomialFeatures, FunctionTransformer)
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.metrics import log_loss, accuracy_score, confusion_matrix
+warnings.filterwarnings("ignore", category=UserWarning)
+
+def format_table(table):
+    """Display floating-point table values to two decimal places."""
+    def format_value(value):
+        if isinstance(value, (float, np.floating)):
+            return f"{value:.2f}"
+        return value
+
+    if isinstance(table, pd.Series):
+        return table.map(format_value)
+    return table.apply(lambda column: column.map(format_value))
+
+SEED = 42
+
+oj_raw = pd.read_csv("OJ.csv")
+
+target = "Purchase"
+predictors = ["PriceCH", "PriceMM", "DiscCH", "DiscMM",
+              "SpecialCH", "SpecialMM", "StoreID"]
+columns = [target] + predictors
+
+print(f"Raw data: {oj_raw.shape[0]} observations, {oj_raw.shape[1]} columns")
+
+variable_type = {
+    "Purchase":  "binary target (CH / MM)",
+    "PriceCH":   "numeric, list price of CH ($)",
+    "PriceMM":   "numeric, list price of MM ($)",
+    "DiscCH":    "numeric, discount on CH ($)",
+    "DiscMM":    "numeric, discount on MM ($)",
+    "SpecialCH": "binary 0/1, CH on special",
+    "SpecialMM": "binary 0/1, MM on special",
+    "StoreID":   "nominal store label (stored as integer)",
+}
+pd.DataFrame({
+    "pandas dtype": oj_raw[columns].dtypes.astype(str),
+    "distinct values": oj_raw[columns].nunique(),
+    "variable type": pd.Series(variable_type),
+})
+
+checks = {
+    "SalePriceCH = PriceCH − DiscCH":     np.allclose(oj_raw["SalePriceCH"], oj_raw["PriceCH"] - oj_raw["DiscCH"]),
+    "SalePriceMM = PriceMM − DiscMM":     np.allclose(oj_raw["SalePriceMM"], oj_raw["PriceMM"] - oj_raw["DiscMM"]),
+    "PriceDiff = SalePriceMM − SalePriceCH": np.allclose(oj_raw["PriceDiff"], oj_raw["SalePriceMM"] - oj_raw["SalePriceCH"]),
+    "ListPriceDiff = PriceMM − PriceCH":  np.allclose(oj_raw["ListPriceDiff"], oj_raw["PriceMM"] - oj_raw["PriceCH"]),
+    "PctDiscCH = DiscCH / PriceCH":       np.allclose(oj_raw["PctDiscCH"], oj_raw["DiscCH"] / oj_raw["PriceCH"], atol=1e-3),
+    "PctDiscMM = DiscMM / PriceMM":       np.allclose(oj_raw["PctDiscMM"], oj_raw["DiscMM"] / oj_raw["PriceMM"], atol=1e-3),
+}
+pd.Series(checks, name="holds for every row")
+
+# STORE and Store7 are relabellings of StoreID: each StoreID maps to exactly one value
+pd.crosstab(oj_raw["StoreID"], [oj_raw["STORE"], oj_raw["Store7"]])
+
+print(f"Missing values (all columns): {oj_raw.isna().sum().sum()}")
+
+n_duplicates = oj_raw.duplicated().sum()
+oj = oj_raw.drop_duplicates().reset_index(drop=True)
+print(f"Exact duplicate rows: {n_duplicates}")
+print(f"Rows after keeping one copy of each: {len(oj)}")
+print(f"Rows repeated on the 8 model columns only: {oj[columns].duplicated().sum()}")
+
+class_counts = oj[target].value_counts()
+overall_ch = class_counts["CH"] / len(oj)
+ch_share_by_store = pd.crosstab(oj["StoreID"], oj[target], normalize="index")["CH"]
+ch_share_by_special_ch = pd.crosstab(
+    oj["SpecialCH"], oj[target], normalize="index"
+)["CH"]
+ch_share_by_special_mm = pd.crosstab(
+    oj["SpecialMM"], oj[target], normalize="index"
+)["CH"]
+special_counts = {
+    column: oj[column].value_counts()
+    for column in ["SpecialCH", "SpecialMM"]
+}
+special_margins = {
+    "SpecialCH": 1.96 * np.sqrt(
+        ch_share_by_special_ch * (1 - ch_share_by_special_ch) / special_counts["SpecialCH"]
+    ),
+    "SpecialMM": 1.96 * np.sqrt(
+        ch_share_by_special_mm * (1 - ch_share_by_special_mm) / special_counts["SpecialMM"]
+    ),
+}
+format_table(pd.DataFrame({"n": class_counts, "share": class_counts / len(oj)}))
+
+def share_plot(ax, column, title):
+    """Stacked CH/MM shares within each level of `column`, with group sizes."""
+    shares = pd.crosstab(
+        oj[column],
+        oj[target],
+        normalize="index",
+    )[["CH", "MM"]]
+    counts = oj[column].value_counts()
+
+    shares.plot(
+        kind="bar",
+        stacked=True,
+        ax=ax,
+        rot=0,
+        width=0.7,
+        legend=False,
+    )
+    ax.set_xticks(range(len(shares)))
+    group_labels = [
+        f"{level}\n(n={counts[level]})"
+        for level in shares.index
+    ]
+    ax.set_xticklabels(group_labels)
+    ax.axhline(overall_ch, color="black", linestyle="--", linewidth=1)
+
+    for container, colour in zip(ax.containers, ["white", "black"]):
+        percentage_labels = [
+            f"{bar.get_height():.0%}"
+            for bar in container
+        ]
+        ax.bar_label(
+            container,
+            labels=percentage_labels,
+            label_type="center",
+            color=colour,
+            fontsize=8,
+        )
+
+    ax.yaxis.set_major_formatter(PercentFormatter(1))
+    ax.set(title=title, xlabel="", ylim=(0, 1))
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True,
+                         gridspec_kw={"width_ratios": [5, 2, 2]})
+share_plot(axes[0], "StoreID", "By store")
+share_plot(axes[1], "SpecialCH", "SpecialCH")
+share_plot(axes[2], "SpecialMM", "SpecialMM")
+axes[0].set_ylabel("Share of purchases")
+handles, _ = axes[0].get_legend_handles_labels()
+fig.legend(handles[:2], ["CH", "MM"], title="Purchase", loc="center right")
+fig.suptitle("Share of CH and MM purchases (special: 0 = no, 1 = yes; dashed line = overall CH share)")
+fig.tight_layout(rect=(0, 0, 0.93, 1))
+plt.show()
+
+specials_by_store = oj.groupby("StoreID")[["SpecialCH", "SpecialMM"]].mean()
+format_table(specials_by_store)
+
+def share_positive(s):
+    return (s > 0).mean()
+
+def mean_if_positive(s):
+    return s[s > 0].mean()
+
+prices_discounts_by_brand = oj.groupby(target).agg(
+    PriceCH_mean=("PriceCH", "mean"),
+    PriceMM_mean=("PriceMM", "mean"),
+    DiscCH_share=("DiscCH", share_positive),
+    DiscMM_share=("DiscMM", share_positive),
+    DiscCH_size=("DiscCH", mean_if_positive),
+    DiscMM_size=("DiscMM", mean_if_positive),
+)
+format_table(prices_discounts_by_brand)
+
+oj["relative_price"] = np.log(oj["PriceCH"] / oj["PriceMM"])
+format_table(oj["relative_price"].describe())
+
+# Split the data by brand so that each part of the plot is easy to identify.
+ch_prices = oj.loc[oj[target] == "CH", "relative_price"]
+mm_prices = oj.loc[oj[target] == "MM", "relative_price"]
+
+# Use the same bins for both brands so their distributions are comparable.
+bins = np.linspace(oj["relative_price"].min(),
+                   oj["relative_price"].max(),
+                   31)
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+
+# Left plot: distribution of relative price for each brand purchased.
+axes[0].hist([ch_prices, mm_prices],
+             bins=bins,
+             stacked=True,
+             label=["CH", "MM"],
+             edgecolor="white")
+axes[0].set(xlabel="relative_price = log(PriceCH / PriceMM)",
+            ylabel="Count",
+            title="Distribution of relative price")
+axes[0].legend(title="Purchase")
+
+# Right plot: empirical log-odds of CH at each distinct relative price.
+log_odds_by_price = (oj.groupby("relative_price")[target]
+                       .agg(ch_count=lambda values: (values == "CH").sum(),
+                            total_count="size")
+                       .reset_index())
+
+# Add 0.5 to both counts to avoid undefined log odds when a count is zero.
+log_odds_by_price["log_odds"] = np.log(
+    (log_odds_by_price["ch_count"] + 0.5) /
+    (log_odds_by_price["total_count"] -
+     log_odds_by_price["ch_count"] + 0.5)
+)
+
+# Point size shows the number of observations at each relative-price value.
+axes[1].scatter(log_odds_by_price["relative_price"],
+                log_odds_by_price["log_odds"],
+                s=log_odds_by_price["total_count"],
+                alpha=0.6)
+
+# Fit a weighted trend line to summarise the relationship.
+x_price = log_odds_by_price["relative_price"]
+y_logodds = log_odds_by_price["log_odds"]
+weights = np.sqrt(log_odds_by_price["total_count"])
+slope, intercept = np.polyfit(x_price, y_logodds, 1, w=weights)
+x_line = np.array([x_price.min(), x_price.max()])
+axes[1].plot(x_line,
+             intercept + slope * x_line,
+             color="black",
+             linestyle="--")
+
+axes[1].set(xlabel="relative_price",
+            ylabel="Empirical log-odds of CH",
+            title="Is the log-odds roughly linear in relative price?")
+
+fig.tight_layout()
+plt.show()
+
+format_table(oj.groupby("StoreID")["relative_price"].agg(["mean", "std", "nunique"]))
+
+corr_columns = ["PriceCH", "PriceMM", "DiscCH", "DiscMM",
+                "SpecialCH", "SpecialMM", "relative_price"]
+corr = oj[corr_columns].assign(y_CH=(oj[target] == "CH").astype(int)).corr()
+feature_corr = corr.drop(index="y_CH", columns="y_CH")
+target_corr = corr["y_CH"].drop("y_CH")
+max_pairwise_corr = feature_corr.where(
+    ~np.eye(len(feature_corr), dtype=bool)
+).abs().max().max()
+format_table(corr)
+
+y = (oj[target] == "CH").astype(int)   # 1 = CH, 0 = MM
+pd.crosstab(oj[target], y, rownames=["Purchase"], colnames=["y"])
+
+oj_train, oj_test, y_train, y_test = train_test_split(
+    oj, y, test_size=0.2, stratify=y, random_state=SEED
+)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)  # same folds for all models
+
+print(f"Training: {len(oj_train)} rows, CH share {y_train.mean():.3f}")
+print(f"Test:     {len(oj_test)} rows, CH share {y_test.mean():.3f}")
+
+fold_shares = [y_train.iloc[val].mean() for _, val in cv.split(oj_train, y_train)]
+print("CH share in each validation fold:", [f"{s:.3f}" for s in fold_shares])
+```
+
+```{python}
+#| label: analysis-q2
+#| include: false
+df = oj.copy()
+df["StoreID"] = df["StoreID"].astype("category")
+
+X = df[["relative_price", "DiscCH", "DiscMM", "StoreID"]]
+X_train, X_test = X.loc[oj_train.index], X.loc[oj_test.index]   # same rows as Q1
+
+import statsmodels.formula.api as smf
+
+q2_train = X_train.assign(y=y_train)          # training rows only, y = 1 for CH
+# C(StoreID) treats store as categorical; store 1 is the reference level
+fit = smf.logit("y ~ relative_price + DiscCH + DiscMM + C(StoreID)",
+                data=q2_train).fit(disp=0)
+
+ci = fit.conf_int()
+or_table = pd.DataFrame({
+    "coef": fit.params,
+    "odds ratio": np.exp(fit.params),
+    "95% CI low": np.exp(ci[0]),
+    "95% CI high": np.exp(ci[1]),
+})
+or_table = or_table.rename(index=lambda name: name.replace("C(StoreID)[T.", "StoreID_").rstrip("]"))
+format_table(or_table)
+
+b_price = fit.params["relative_price"]
+k = np.log(1.10)                         # a 10% higher ratio adds log(1.1) to relative_price
+or_10 = np.exp(k * b_price)
+or_10_ci = np.exp(k * ci.loc["relative_price"])
+p0 = y_train.mean()                      # training CH share
+odds0 = p0 / (1 - p0)
+odds1 = odds0 * or_10                    # odds after a 10% higher price ratio
+p1 = odds1 / (1 + odds1)
+print(f"OR for a 10% increase in PriceCH/PriceMM: {or_10:.3f} "
+      f"(95% CI {or_10_ci[0]:.3f}–{or_10_ci[1]:.3f})")
+print(f"Observed ratio range in training data: "
+      f"{np.exp(X_train['relative_price']).min():.3f}–{np.exp(X_train['relative_price']).max():.3f}, "
+      f"{X_train['relative_price'].nunique()} distinct values")
+
+pre = ColumnTransformer([("store", OneHotEncoder(drop="first"), ["StoreID"])],
+                        remainder="passthrough")
+q2_logit = Pipeline([("pre", pre),
+                     ("clf", LogisticRegression(C=np.inf, max_iter=10_000))])  # unpenalised
+reference = DummyClassifier(strategy="prior")
+
+rows, fold_ll = [], {}
+for name, model in [("Logistic regression", q2_logit), ("Reference (class proportions)", reference)]:
+    s = cross_validate(model, X_train, y_train, cv=cv,
+                       scoring=["neg_log_loss", "accuracy"])
+    ll, acc = -s["test_neg_log_loss"], s["test_accuracy"]
+    fold_ll[name] = ll
+    rows.append({"model": name,
+                 "log loss mean": ll.mean(), "log loss sd": ll.std(ddof=1),
+                 "accuracy mean": acc.mean(), "accuracy sd": acc.std(ddof=1)})
+cv_table = pd.DataFrame(rows).set_index("model")
+format_table(cv_table)
+
+q2_logit.fit(X_train, y_train)
+same = np.allclose(q2_logit.predict_proba(X_train)[:, 1], fit.predict(q2_train), atol=1e-3)
+print("sklearn classes_:", q2_logit.named_steps["clf"].classes_, "-> predict_proba[:, 1] is P(CH)")
+print("Same fitted probabilities as the statsmodels fit:", same)
+
+q2_gain = fold_ll["Reference (class proportions)"] - fold_ll["Logistic regression"]
+print("Log-loss improvement per fold:", q2_gain.round(3))
+
+fold_ll_q2 = {name: scores.copy() for name, scores in fold_ll.items()}
+```
+
+```{python}
+#| label: analysis-q3
+#| include: false
+df_raw = pd.read_csv("OJ.csv")          # the raw file, as in the task
+
+def given_code(data, cols, grid=(0.01, 1, 100)):
+    X = data[cols].copy()
+    X["relative_price"] = np.log(data["PriceCH"] / data["PriceMM"])
+    X = pd.get_dummies(X, columns=["StoreID"], drop_first=True)
+    model = make_pipeline(PolynomialFeatures(2, include_bias=False),
+                          StandardScaler(), LogisticRegression(max_iter=10000))
+    search = GridSearchCV(model, {"logisticregression__C": list(grid)},
+                          cv=StratifiedKFold(5, shuffle=True, random_state=42),
+                          scoring="neg_log_loss")
+    search.fit(X, data["Purchase"])
+    return search, X
+
+given_cols = ["DiscCH", "DiscMM", "SpecialCH", "SpecialMM", "StoreID", "LoyalCH"]
+search, X_given = given_code(df_raw, given_cols)
+print("Expected log loss:", round(-search.best_score_, 3),
+      "| chosen C:", search.best_params_["logisticregression__C"])
+print("Mean CV log loss for C = 0.01, 1, 100:",
+      (-search.cv_results_["mean_test_score"]).round(3))
+
+allowed_cols = ["DiscCH", "DiscMM", "SpecialCH", "SpecialMM", "StoreID"]
+df_dedup = df_raw.drop_duplicates().reset_index(drop=True)
+rows = []
+for label, data, cols in [
+    ("Given code (raw data, with LoyalCH)", df_raw, given_cols),
+    ("Duplicates removed, with LoyalCH",    df_dedup, given_cols),
+    ("Duplicates removed, LoyalCH dropped", df_dedup, allowed_cols),
+]:
+    s, _ = given_code(data, cols)
+    i = s.best_index_
+    rows.append({"variant": label,
+                 "CV log loss": -s.best_score_,
+                 "fold sd": s.cv_results_["std_test_score"][i],
+                 "chosen C": s.best_params_["logisticregression__C"]})
+ablation_table = pd.DataFrame(rows).set_index("variant")
+format_table(ablation_table)
+
+Z = PolynomialFeatures(2, include_bias=False).fit_transform(X_given.astype(float))
+n_const = int((Z.std(axis=0) == 0).sum())
+n_distinct = np.unique(Z.round(12), axis=1).shape[1]
+print(f"{Z.shape[1]} polynomial columns, {n_const} constant (always 0), "
+      f"{Z.shape[1] - n_distinct} exact copies of another column, "
+      f"rank {np.linalg.matrix_rank(Z)}")
+
+# ---- Corrected workflow: the five candidate models (from the Q3 notebook) ----
+# Continuous features (allowed): relative price and discounts
+num_cols = ["relative_price", "DiscCH", "DiscMM"]
+# Binary indicator features (allowed): special offers
+bin_cols = ["SpecialCH", "SpecialMM"]
+# Categorical feature (allowed): store identifier
+cat_cols = ["StoreID"]
+
+all_q3_cols = num_cols + bin_cols + cat_cols
+Xtr = df.loc[X_train.index, all_q3_cols]     # same 80% training rows as Q2
+Xte = df.loc[X_test.index, all_q3_cols]      # same 20% test rows as Q2
+
+# 1. Linear preprocessor: scale numbers, pass specials through, one-hot encode stores
+pre_linear = ColumnTransformer([
+    ("num", StandardScaler(), num_cols),
+    ("bin", "passthrough", bin_cols),
+    ("cat", OneHotEncoder(drop="first", sparse_output=False), cat_cols),
+])
+
+# 2. Polynomial preprocessor: interactions only between the continuous features,
+#    so 0/1 variables are never squared
+pre_poly = ColumnTransformer([
+    ("poly_num", Pipeline([
+        ("poly", PolynomialFeatures(degree=2, interaction_only=True, include_bias=False)),
+        ("scaler", StandardScaler()),
+    ]), num_cols),
+    ("bin", "passthrough", bin_cols),
+    ("cat", OneHotEncoder(drop="first", sparse_output=False), cat_cols),
+])
+
+# 3. Tree preprocessor: trees need no scaling or polynomial terms
+pre_tree = ColumnTransformer([
+    ("cat", OneHotEncoder(drop="first", sparse_output=False), cat_cols),
+    ("pass", "passthrough", num_cols + bin_cols),
+])
+
+# Finer grid for C than the given code
+c_grid = {"clf__C": [0.001, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0, 10.0]}
+
+# Model 1: the Q2 model (unpenalised, relative price + discounts + store only)
+m_q2 = Pipeline([
+    ("pre", ColumnTransformer([
+        ("cat", OneHotEncoder(drop="first"), cat_cols),
+        ("num", "passthrough", num_cols),
+    ])),
+    ("clf", LogisticRegression(penalty=None, solver="lbfgs", max_iter=10000)),
+])
+
+# Model 2: tuned ridge (L2) logistic regression with all allowed features
+m_ridge = GridSearchCV(
+    Pipeline([("pre", pre_linear), ("clf", LogisticRegression(max_iter=10000))]),
+    param_grid=c_grid, cv=cv, scoring="neg_log_loss")
+
+# Model 3: tuned ridge logistic regression with interaction terms
+m_poly = GridSearchCV(
+    Pipeline([("pre", pre_poly), ("clf", LogisticRegression(max_iter=10000))]),
+    param_grid=c_grid, cv=cv, scoring="neg_log_loss")
+
+# Model 4: tuned decision tree
+tree_grid = {"clf__max_depth": [2, 3, 4, 5], "clf__min_samples_leaf": [10, 20, 30]}
+m_tree = GridSearchCV(
+    Pipeline([("pre", pre_tree), ("clf", DecisionTreeClassifier(random_state=SEED))]),
+    param_grid=tree_grid, cv=cv, scoring="neg_log_loss")
+
+# Model 5: tuned random forest
+rf_grid = {"clf__min_samples_leaf": [10, 20, 40]}
+m_rf = GridSearchCV(
+    Pipeline([("pre", pre_tree),
+              ("clf", RandomForestClassifier(n_estimators=200, random_state=SEED))]),
+    param_grid=rf_grid, cv=cv, scoring="neg_log_loss")
+
+models = {
+    "Reference (class proportions)": DummyClassifier(strategy="prior"),
+    "Q2 logit (unpenalised)": m_q2,
+    "Ridge logit": m_ridge,
+    "Ridge logit with interactions": m_poly,
+    "Decision tree": m_tree,
+    "Random forest": m_rf,
+}
+
+rows, fold_ll, chosen = [], {}, {}
+for name, model in models.items():
+    s = cross_validate(model, Xtr, y_train, cv=cv,
+                       scoring=["neg_log_loss", "accuracy"], return_estimator=True)
+    ll, acc = -s["test_neg_log_loss"], s["test_accuracy"]
+    fold_ll[name] = ll
+    if hasattr(s["estimator"][0], "best_params_"):
+        chosen[name] = [{k.rsplit("__", 1)[-1]: v for k, v in e.best_params_.items()}
+                        for e in s["estimator"]]
+    rows.append({"model": name,
+                 "log loss mean": ll.mean(), "log loss sd": ll.std(ddof=1),
+                 "accuracy mean": acc.mean(), "accuracy sd": acc.std(ddof=1)})
+q3_table = pd.DataFrame(rows).set_index("model")
+fold_ll = pd.DataFrame(fold_ll)
+format_table(q3_table)
+
+diff = fold_ll.sub(fold_ll["Q2 logit (unpenalised)"], axis=0)   # < 0: better than Q2
+fold_comparison = pd.DataFrame({
+    "mean diff vs Q2": diff.mean(),
+    "folds better than Q2": (diff < 0).sum(),
+})
+competitive = q3_table.drop(index=["Reference (class proportions)"])   # the five candidates
+format_table(fold_comparison)
+
+tuning_rows = []
+for name, fold_parameters in chosen.items():
+    row = {"model": name}
+    for fold_number, parameters in enumerate(fold_parameters, start=1):
+        row[f"Fold {fold_number}"] = ", ".join(
+            f"{parameter}={value}"
+            for parameter, value in parameters.items()
+        )
+    tuning_rows.append(row)
+
+tuning_table = pd.DataFrame(tuning_rows).set_index("model")
+format_table(tuning_table)
+
+
+
+final = models["Q2 logit (unpenalised)"].fit(Xtr, y_train)
+ref = DummyClassifier(strategy="prior").fit(Xtr, y_train)
+
+test_rows = []
+for name, m in [("Q2 logit (final model)", final), ("Reference (class proportions)", ref)]:
+    p = m.predict_proba(Xte)[:, 1]
+    test_rows.append({"model": name,
+                      "test log loss": log_loss(y_test, p),
+                      "test accuracy": accuracy_score(y_test, (p >= 0.5).astype(int))})
+test_performance = pd.DataFrame(test_rows).set_index("model")
+format_table(test_performance)
+
+p_final = final.predict_proba(Xte)[:, 1]
+cm = pd.DataFrame(confusion_matrix(y_test, (p_final >= 0.5).astype(int), labels=[1, 0]),
+                  index=["true CH", "true MM"], columns=["pred CH", "pred MM"])
+cm
+```
+
+```{python}
+#| label: slide-values
+#| include: false
+# Values used in the slide text
+def pct(x):
+    return f"{x:.0%}"
+
+def ll3(model_name):
+    return f"{q3_table.loc[model_name, 'log loss mean']:.3f}"
+
+baseline_ll = -(overall_ch * np.log(overall_ch) + (1 - overall_ch) * np.log(1 - overall_ch))
+n_stores = oj["StoreID"].nunique()
+n_ratios = oj["relative_price"].nunique()
+
+q2_ll = cv_table.loc["Logistic regression", "log loss mean"]
+ref_ll = cv_table.loc["Reference (class proportions)", "log loss mean"]
+q2_acc = cv_table.loc["Logistic regression", "accuracy mean"]
+ref_acc = cv_table.loc["Reference (class proportions)", "accuracy mean"]
+n_better = int((q2_gain > 0).sum())
+folds_text = f"all {cv.n_splits}" if n_better == cv.n_splits else f"{n_better} of {cv.n_splits}"
+
+n_models = len(models) - 1                      # candidates, not counting the reference
+max_folds_better = int(diff.drop(columns=["Reference (class proportions)"]).lt(0).sum(axis=0).max())
+
+test_ll = test_performance.loc["Q2 logit (final model)", "test log loss"]
+test_acc = test_performance.loc["Q2 logit (final model)", "test accuracy"]
+test_ref_ll = test_performance.loc["Reference (class proportions)", "test log loss"]
+test_ref_acc = test_performance.loc["Reference (class proportions)", "test accuracy"]
+test_se_pts = 100 * np.sqrt(test_acc * (1 - test_acc) / len(y_test))
+
+plt.rcParams.update({"font.size": 12, "axes.titlesize": 13, "axes.titleweight": "bold"})
+```
+
+
+<div class="prompt">
+Explore the data to inform your modelling choices in Question 2 and Question 3. Start with a short overview of the data, giving the number of observations and the type of each variable. Then show how the proportions of <code>Purchase</code> categories CH and MM differ across stores and special offers, and how they relate to prices and discounts, using suitable summaries and plots. Construct <code>relative_price</code> = log(<code>PriceCH</code> / <code>PriceMM</code>) and discuss whether this is a sensible transformation for Question 2 below. Check for missing values and exact duplicates; keep one copy of each exact duplicate before splitting. Finally, explain how you will encode <code>StoreID</code> and the target, and why.
+</div>
+
+## What makes a shopper pick Citrus Hill over Minute Maid? {#the-question}
+
+<div class="body body-q"><div class="flow">
+<div class="flow-input">
+<h3>Known variables</h3>
+<p class="share-label flow-note">Information available at the shelf for each purchase.</p>
+<div class="chip-list">
+<div class="chip">Price (CH &amp; MM)</div>
+<div class="chip">Discount (CH &amp; MM)</div>
+<div class="chip">Specials (CH &amp; MM)</div>
+<div class="chip">Store (`{python} n_stores` stores)</div>
+<div class="chip off"><del>Brand loyalty</del>&nbsp;<span class="chip-status">(not available)</span></div>
+</div>
+</div>
+<div class="flow-process"><span class="flow-arrow" aria-hidden="true">→</span><small>logistic regression &amp; other models</small></div>
+<div class="flow-output">
+<h3>Which brand the shopper buys</h3>
+<p class="share-label flow-note">The model estimates the chance of Citrus Hill for each purchase.</p>
+<div class="brand ch"><strong>Citrus Hill (CH)</strong><span>coded 1</span></div>
+<div class="brand mm"><strong>Minute Maid (MM)</strong><span>coded 0</span></div>
+<div class="share">
+<p class="share-label">Share of all purchases</p>
+<div class="share-bar" role="img" aria-label="Share of purchases by brand"><span class="share-ch">`{python} pct(overall_ch)` CH</span><span class="share-mm">`{python} pct(1 - overall_ch)` MM</span></div>
+</div>
+</div>
+</div>
+<div class="facts">
+<div><span><strong>`{python} f"{len(oj):,}"`</strong> purchases (`{python} int(n_duplicates)` duplicates removed)</span></div>
+<div><span>Stratified 80/20 split: <strong>`{python} len(oj_train)`</strong> training, <strong>`{python} len(oj_test)`</strong> test</span></div>
+<div class="bar-fact"><span><strong>Baseline:</strong> always guessing CH is right `{python} pct(overall_ch)` of the time (log loss `{python} f"{baseline_ll:.3f}"`). A useful model should have better results.</span></div>
+</div>
+</div>
+
+## Purchases by store and special offers {#store-matters-most-specials-work-as-expected}
+
+:::::: {.body}
+
+```{python}
+#| classes: store-fig
+#| fig-width: 12
+#| fig-height: 4.1
+fig, axes = plt.subplots(1, 3, figsize=(12, 4.1), sharey=True,
+                         gridspec_kw={"width_ratios": [5, 2, 2]})
+share_plot(axes[0], "StoreID", "By store")
+share_plot(axes[1], "SpecialCH", "CH on special?")
+share_plot(axes[2], "SpecialMM", "MM on special?")
+axes[0].set_ylabel("Share of purchases")
+handles, _ = axes[0].get_legend_handles_labels()
+fig.legend(handles[:2], ["CH", "MM"], title="Purchase", loc="center right")
+fig.tight_layout(rect=(0, 0, 0.93, 1))
+plt.show()
+```
+
+<div class="row3">
+<div class="store-insight">
+<p class="insight-label">By store</p>
+<p class="insight-value">`{python} pct(ch_share_by_store.min())` → `{python} pct(ch_share_by_store.max())`</p>
+<p>Share of CH purchases, from store `{python} int(ch_share_by_store.idxmin())` to store `{python} int(ch_share_by_store.idxmax())`</p>
+</div>
+<div class="store-insight promotions">
+<p class="insight-label">Special offers</p>
+<p><strong>CH on special:</strong> CH share `{python} pct(ch_share_by_special_ch.loc[0])` → `{python} pct(ch_share_by_special_ch.loc[1])`</p>
+<p><strong>MM on special:</strong> CH share `{python} pct(ch_share_by_special_mm.loc[0])` → `{python} pct(ch_share_by_special_mm.loc[1])`</p>
+</div>
+<div class="store-insight caveat">
+<p>Some stores run far more specials than others, so store and promotion effects overlap. These are <strong>associations, not causal effects</strong>.</p>
+</div>
+</div>
+
+::::::
+
+## Relative price of CH compared with MM {#relative-price-the-comparison-matters-not-the-level}
+
+:::::: {.body}
+
+```{python}
+#| classes: wide-fig
+#| fig-width: 12
+#| fig-height: 3.9
+fig, axes = plt.subplots(1, 2, figsize=(12, 3.9))
+axes[0].hist([ch_prices, mm_prices], bins=bins, stacked=True,
+             label=["CH", "MM"], edgecolor="white")
+axes[0].set(xlabel="relative_price = log(PriceCH / PriceMM)", ylabel="Purchases",
+            title="Distribution, by brand bought")
+axes[0].legend(title="Purchase")
+axes[1].scatter(log_odds_by_price["relative_price"], log_odds_by_price["log_odds"],
+                s=log_odds_by_price["total_count"], alpha=0.6)
+axes[1].plot(x_line, intercept + slope * x_line, color="black", linestyle="--")
+axes[1].set(xlabel="relative_price", ylabel="Log-odds of buying CH",
+            title="CH relatively dearer → CH bought less")
+for ax in axes:
+    ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+plt.show()
+```
+
+::::: {.bullets}
+
+- `relative_price` = log(PriceCH / PriceMM) ranges from `{python} f"{oj['relative_price'].min():.2f}"` to `{python} f"{oj['relative_price'].max():.2f}"`, so CH is never more expensive than MM at list price.
+- CH's own price barely relates to the choice (r = `{python} f"{target_corr['PriceCH']:+.2f}"`), but the relative price does (r = `{python} f"{target_corr['relative_price']:+.2f}"`): shoppers compare the two prices.
+- The log makes a 10% price change the same shift everywhere, which gives a clean odds ratio in Q2.
+
+:::::
+
+::::::
+
+## Preparing the data for modelling {#from-raw-data-to-a-fair-comparison}
+
+:::::: {.body}
+
+<div class="pipe">
+<div class="pstep"><span class="pnum">`{python} f"{len(oj_raw):,}"`</span><span class="plab">rows in OJ.csv</span></div>
+<div class="parrow"><span>→</span><small>−`{python} int(n_duplicates)` duplicates</small></div>
+<div class="pstep"><span class="pnum">`{python} f"{len(oj):,}"`</span><span class="plab">unique purchases</span></div>
+<div class="parrow"><span>→</span><small>stratified 80/20</small></div>
+<div class="pend">
+<div class="pstep train"><span class="pnum">Training · `{python} len(oj_train)`</span><span class="plab">split into `{python} cv.n_splits` stratified folds, the same for every model</span></div>
+<div class="pstep test"><span class="pnum">Test · `{python} len(oj_test)`</span><span class="plab">🔒 used only once, on the final model</span></div>
+</div>
+</div>
+<div class="cards2">
+<div class="card">
+<h3>How the variables are coded</h3>
+<p>Target: CH = 1, MM = 0.</p>
+<p><code>StoreID</code> is one-hot encoded, since store numbers are labels.</p>
+</div>
+<div class="card accent">
+<h3>Avoiding data leakage</h3>
+<p>Duplicates are removed before the split.</p>
+<p>Encoding and scaling are fitted inside the pipeline, on training folds only.</p>
+</div>
+</div>
+
+::::::
+
+# Question 2: Fit and explain a linear model {#q2-question}
+
+<div class="prompt">
+Fit a logistic regression model for <code>Purchase</code> using <code>relative_price</code>, <code>DiscCH</code>, <code>DiscMM</code> and a categorical <code>StoreID</code>. Using the model fitted on all the training data (the 80%), interpret the effect of a 10% increase in the CH-to-MM price ratio, as well as one <code>StoreID</code> contrast, as odds ratios for CH versus MM. State your target coding and discuss whether the price effect can be interpreted causally. Then calculate the model's cross-validated log loss and accuracy, and compare them with those of a simple reference predictor (for example, using the class proportions of the training folds as predicted probabilities). Finally, comment on what you find.
+</div>
+
+## How do price, discounts and store shift the odds of buying CH? {#q2-a-10-dearer-ch-roughly-halves-its-odds}
+
+:::::: {.body}
+
+```{python}
+#| classes: forest-fig
+#| fig-width: 11
+#| fig-height: 4.3
+k10 = np.log(1.10)
+or_rows = [
+    ("CH/MM price ratio +10%", np.exp(k10 * fit.params["relative_price"]),
+     *np.exp(k10 * ci.loc["relative_price"]).values),
+    ("$0.10 more off CH", np.exp(0.1 * fit.params["DiscCH"]), *np.exp(0.1 * ci.loc["DiscCH"]).values),
+    ("$0.10 more off MM", np.exp(0.1 * fit.params["DiscMM"]), *np.exp(0.1 * ci.loc["DiscMM"]).values),
+] + [(f"Store {s} vs store 1", or_table.loc[f"StoreID_{s}", "odds ratio"],
+      or_table.loc[f"StoreID_{s}", "95% CI low"], or_table.loc[f"StoreID_{s}", "95% CI high"])
+     for s in [2, 3, 4, 7]]
+or_plot = pd.DataFrame(or_rows, columns=["term", "or", "lo", "hi"]).iloc[::-1]
+fig, ax = plt.subplots(figsize=(11, 4.3))
+ypos = np.arange(len(or_plot))
+colors = ["#1f77b4" if v > 1 else "#ff7f0e" for v in or_plot["or"]]
+ax.hlines(ypos, or_plot["lo"], or_plot["hi"], color="#9aa0a6", lw=3)
+ax.scatter(or_plot["or"], ypos, color=colors, s=70, zorder=3)
+for yy, v in zip(ypos, or_plot["or"]):
+    ax.annotate(f"{v:.2f}", (v, yy), xytext=(0, 9), textcoords="offset points",
+                ha="center", fontsize=10)
+ax.axvline(1, color="black", lw=1, ls="--")
+ax.set_xscale("log")
+ax.set_xticks([0.25, 0.5, 1, 2, 4, 8], ["0.25", "0.5", "1", "2", "4", "8"])
+ax.minorticks_off()
+ax.set_yticks(ypos, or_plot["term"])
+ax.set_xlabel("Odds ratio for CH vs MM (95% CI, log scale)   ← favours MM | favours CH →")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+plt.show()
+```
+
+::::: {.bullets}
+
+<p class="caption">Unpenalised logistic regression on the training data; store 1 is the reference.</p>
+
+- **Price:** when CH becomes 10% more expensive relative to MM, the odds of buying CH roughly halve (× `{python} f"{or_10:.2f}"`).
+- **Discounts:** a discount on either brand makes that brand more likely.
+- **Store:** store 4 has about `{python} f"{or_table.loc['StoreID_4', 'odds ratio']:.1f}"` times the odds of CH compared with store 1.
+
+:::::
+
+::::::
+
+## Can the price effect be read causally? {#q2-these-are-associations-not-causal-effects}
+
+:::::: {.body}
+
+<div class="grid2x2">
+<div class="wcard"><span class="wnum">1</span><div><h3>Prices are not randomised</h3><p>Stores set prices, possibly reacting to demand or stock.</p></div></div>
+<div class="wcard"><span class="wnum">2</span><div><h3>Little price variation</h3><p>Only `{python} n_ratios` price ratios, tied to specific stores and periods.</p></div></div>
+<div class="wcard"><span class="wnum">3</span><div><h3>Promotions differ between stores</h3><p>Store and promotion effects are mixed together.</p></div></div>
+<div class="wcard"><span class="wnum">4</span><div><h3>Repeat households</h3><p>No customer ID, so the confidence intervals are likely too narrow.</p></div></div>
+</div>
+<p class="note takeaway"><strong>Key takeaway:</strong> we see an association, not a causal effect. Measuring the effect of price would need a randomised price experiment.</p>
+
+::::::
+
+## Performance compared with a baseline {#q2-clearly-better-than-the-reference-but-modest}
+
+:::::: {.body}
+
+::::: {.figpair}
+
+```{python}
+#| fig-width: 6.4
+#| fig-height: 3.9
+fig, ax = plt.subplots(figsize=(6.4, 3.9))
+folds = np.arange(1, cv.n_splits + 1)
+ax.plot(folds, fold_ll_q2["Reference (class proportions)"], "o-", color="#9aa0a6", label="Reference")
+ax.plot(folds, fold_ll_q2["Logistic regression"], "o-", color="#1f77b4", label="Q2 logistic regression")
+ax.set(xticks=folds, xlabel="Cross-validation fold", ylabel="Log loss (lower is better)",
+       title="Log loss in each of the 5 folds")
+ax.legend(frameon=False)
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+plt.show()
+```
+
+```{python}
+#| fig-width: 4.4
+#| fig-height: 3.9
+fig, ax = plt.subplots(figsize=(4.4, 3.9))
+names = ["Reference (class proportions)", "Logistic regression"]
+ax.bar(["Reference", "Q2 logit"], cv_table.loc[names, "accuracy mean"],
+       yerr=cv_table.loc[names, "accuracy sd"], color=["#9aa0a6", "#1f77b4"], capsize=6)
+for i, v in enumerate(cv_table.loc[names, "accuracy mean"]):
+    ax.text(i, v / 2, f"{v:.0%}", ha="center", color="white", fontsize=13, weight="bold")
+ax.set(ylim=(0, 1), ylabel="Accuracy (mean ± SD)", title="Accuracy")
+ax.yaxis.set_major_formatter(PercentFormatter(1))
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+plt.show()
+```
+
+:::::
+
+::::: {.bullets}
+
+<p class="caption">Baseline: scikit-learn's <code>DummyClassifier(strategy="prior")</code>, which predicts the training fold's CH share for every purchase.</p>
+
+- Our model's log loss is **`{python} f"{q2_ll:.3f}"`**, compared with `{python} f"{ref_ll:.3f}"` for the baseline, and it is better in **`{python} folds_text` folds**. Accuracy rises from `{python} pct(ref_acc)` to `{python} pct(q2_acc)`.
+- The gain is real but modest: `{python} pct(1 - q2_acc)` of purchases are still misclassified, because loyalty is unobserved.
+
+:::::
+
+::::::
+
+# Question 3: Investigate and improve a model {#q3-question}
+
+<div class="prompt">
+What does this code do, and how reliable is its reported score? Discuss its weaknesses, and then correct the workflow. While doing so, investigate transformations, standardisation and the encoding of the qualitative variables. You are free to choose your own features, estimators and tuning parameters, so you may for instance include a decision tree, a regularised linear model or another nonlinear method. Compare your models and tuning choices using log loss and accuracy, as in Question 2, and remember to include the model from Question 2 in the comparison. Finally, report the test-set log loss and accuracy of your chosen model, justify your choice and comment on its limitations.
+</div>
+<p class="prompt-note">The given code is shown on appendix slide A.8.</p>
+
+## How reliable is the given code's score of `{python} f"{-search.best_score_:.2f}"`? {#q3-the-given-codes-score-of-0.41-cannot-be-trusted}
+
+:::::: {.body .body-row}
+
+```{python}
+#| classes: ablation-fig
+#| fig-width: 5.4
+#| fig-height: 4.4
+fig, ax = plt.subplots(figsize=(5.4, 4.4))
+labels = ["As given\n(raw, LoyalCH)", "Duplicates\nremoved", "LoyalCH\ndropped"]
+vals = ablation_table["CV log loss"].astype(float).values
+ax.bar(labels, vals, color=["#9aa0a6", "#9aa0a6", "#d62728"])
+for i, v in enumerate(vals):
+    ax.text(i, v + 0.01, f"{v:.2f}", ha="center", fontsize=13)
+ax.set(ylabel="CV log loss", ylim=(0, 0.7), title="Removing the problems one at a time")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+plt.show()
+```
+
+<ol class="issues">
+<li>Uses <code>LoyalCH</code>, which is not allowed and drives most of the score</li>
+<li>No test set, and duplicates are kept</li>
+<li><code>best_score_</code> is optimistic: the same folds choose C and report the score</li>
+<li>Coarse grid for C; the chosen value (`{python} f"{search.best_params_['logisticregression__C']:g}"`) is at its edge</li>
+<li>Squares the 0/1 dummies: `{python} n_const` empty and `{python} Z.shape[1] - n_distinct` duplicate columns</li>
+<li>Store dummies made outside the pipeline; target left as text</li>
+</ol>
+
+::::::
+
+## Correcting the workflow {#q3-corrected-workflow}
+
+:::::: {.body}
+
+<div class="wf">
+<div class="wstep start"><span class="wk">Training set</span><span class="wbig">`{python} len(oj_train)`</span><span class="wsm">allowed features only, no duplicates</span></div>
+<div class="warrow">→</div>
+<div class="wloop">
+<div class="wloop-label">Repeated in each of the same `{python} cv.n_splits` outer folds as Q2</div>
+<div class="wloop-steps">
+<div class="wstep"><span class="wn">1</span><span class="wk">Inner `{python} cv.n_splits`-fold CV</span><span class="wsm">tunes C, tree depth and leaf size</span></div>
+<div class="warrow sm">→</div>
+<div class="wstep"><span class="wn">2</span><span class="wk">Fit pipeline</span><span class="wsm">encode → scale → features → model</span></div>
+<div class="warrow sm">→</div>
+<div class="wstep"><span class="wn">3</span><span class="wk">Score outer fold</span><span class="wsm">log loss and accuracy</span></div>
+</div>
+</div>
+<div class="warrow">→</div>
+<div class="wstep end"><span class="wk">Choose model</span><span class="wsm">then use the test set once</span></div>
+</div>
+
+::::: {.bullets}
+
+- We use **nested cross-validation**: tuning happens inside each training fold, so the scores of tuned models are not inflated and can be compared fairly with Q2.
+- The ridge models scale the numeric features inside the pipeline, because the penalty depends on their scale; the tree models need no scaling.
+- We compare **`{python} n_models` candidate models**: the Q2 model, ridge regression, ridge with interaction terms, a decision tree and a random forest.
+
+:::::
+
+::::::
+
+## Comparing the candidate models {#q3-every-sensible-model-lands-within-noise-of-q2}
+
+:::::: {.body}
+
+```{python}
+#| classes: models-fig
+#| fig-width: 12
+#| fig-height: 4.6
+plot_df = q3_table.drop(index="Reference (class proportions)").sort_values("log loss mean", ascending=False)
+fig, ax = plt.subplots(figsize=(12, 4.6))
+is_q2 = plot_df.index == "Q2 logit (unpenalised)"
+ypos = np.arange(len(plot_df))
+ax.errorbar(plot_df["log loss mean"], ypos, xerr=plot_df["log loss sd"],
+            fmt="none", ecolor="#c4c7cc", elinewidth=3, capsize=0)
+ax.scatter(plot_df["log loss mean"][~is_q2], ypos[~is_q2], s=55, color="#5f6368", zorder=3)
+ax.scatter(plot_df["log loss mean"][is_q2], ypos[is_q2], s=90, color="#1f77b4", zorder=3)
+ax.axvline(q3_table.loc["Q2 logit (unpenalised)", "log loss mean"], color="#1f77b4", ls="--", lw=1)
+ax.axvline(q3_table.loc["Reference (class proportions)", "log loss mean"], color="#d62728", ls=":", lw=1.5)
+ax.text(q3_table.loc["Reference (class proportions)", "log loss mean"], len(plot_df) - 0.4,
+        " reference", color="#d62728", va="top", fontsize=10)
+for yy, v, sd in zip(ypos, plot_df["log loss mean"], plot_df["log loss sd"]):
+    ax.text(v + sd + 0.004, yy, f"{v:.3f}", va="center", fontsize=10)
+ax.set_yticks(ypos, plot_df.index)
+ax.set_xlabel("Cross-validated log loss, mean ± 1 SD over the same 5 folds (lower is better)")
+ax.spines[["top", "right"]].set_visible(False)
+ax.grid(axis="x", color="#eeeeee"); ax.set_axisbelow(True)
+fig.tight_layout()
+plt.show()
+```
+
+<p class="note takeaway"><strong>Key takeaway:</strong> all `{python} n_models` candidates score between `{python} f"{competitive['log loss mean'].min():.3f}"` and `{python} f"{competitive['log loss mean'].max():.3f}"`, a much smaller spread than the variation between folds (SD ≈ `{python} f"{q3_table.loc['Q2 logit (unpenalised)', 'log loss sd']:.2f}"`). No model beats Q2 in more than `{python} max_folds_better` of the `{python} cv.n_splits` folds, so none is clearly better.</p>
+
+::::::
+
+## What each model choice tells us {#q3-what-the-comparison-taught-us}
+
+:::::: {.body}
+
+<table class="nice">
+<thead><tr><th>Choice</th><th>Finding</th><th>CV log loss</th></tr></thead>
+<tbody>
+<tr><td class="c1">Regularisation</td><td>Adding the special-offer flags with a ridge penalty scores the same as Q2: with `{python} len(Xtr)` training rows, the simple model is not overfitting.</td><td class="c3"><span class="pill">`{python} ll3('Ridge logit')` <em>vs</em> `{python} ll3('Q2 logit (unpenalised)')`</span></td></tr>
+<tr><td class="c1">Transformations</td><td>Interaction terms between relative price and the discounts make the model slightly worse, so the linear terms are enough.</td><td class="c3"><span class="pill">`{python} ll3('Ridge logit with interactions')`</span></td></tr>
+<tr><td class="c1">Decision tree</td><td>A single tree gives step-shaped probabilities and scores slightly worse than Q2.</td><td class="c3"><span class="pill">`{python} ll3('Decision tree')`</span></td></tr>
+<tr><td class="c1">Random forest</td><td>The best log loss and accuracy (`{python} pct(q3_table.loc['Random forest', 'accuracy mean'])`), but only `{python} f"{q3_table.loc['Q2 logit (unpenalised)', 'log loss mean'] - q3_table.loc['Random forest', 'log loss mean']:.3f}"` better than Q2, and better in only `{python} int(fold_comparison.loc['Random forest', 'folds better than Q2'])` of `{python} cv.n_splits` folds.</td><td class="c3"><span class="pill good">`{python} ll3('Random forest')`</span></td></tr>
+<tr><td class="c1">Encoding and scaling</td><td>Store is one-hot encoded inside every pipeline. Only the penalised models are scaled, because the penalty treats all coefficients alike.</td><td class="c3"><span class="pill">all models</span></td></tr>
+</tbody>
+</table>
+<p class="note takeaway"><strong>Our choice is the Q2 model.</strong> It is within `{python} f"{q3_table.loc['Q2 logit (unpenalised)', 'log loss mean'] - competitive['log loss mean'].min():.3f}"` of the best model, needs no tuning, and its coefficients can be read as odds ratios. Choosing the `{python} competitive['log loss mean'].idxmin().lower()` for such a small difference would mean chasing noise.</p>
+
+::::::
+
+## The final model on the test set {#final-model-on-the-untouched-test-set}
+
+:::::: {.body}
+
+::::: {.figpair .test}
+
+```{python}
+#| fig-width: 6.6
+#| fig-height: 4.2
+fig, axes = plt.subplots(1, 2, figsize=(6.6, 4.2))
+groups = ["Reference", "Q2: CV", "Q2: test"]
+ll_vals = [test_ref_ll, q3_table.loc["Q2 logit (unpenalised)", "log loss mean"], test_ll]
+acc_vals = [test_ref_acc, q3_table.loc["Q2 logit (unpenalised)", "accuracy mean"], test_acc]
+cols = ["#9aa0a6", "#8fbbe0", "#1f77b4"]
+for ax, vals, title, fmt in [(axes[0], ll_vals, "Log loss", "{:.3f}"), (axes[1], acc_vals, "Accuracy", "{:.0%}")]:
+    vals = [float(v) for v in vals]
+    ax.bar(groups, vals, color=cols)
+    for i, v in enumerate(vals):
+        ax.text(i, v + max(vals) * 0.02, fmt.format(v), ha="center", fontsize=11)
+    ax.set_title(title); ax.set_ylim(0, max(vals) * 1.18)
+    ax.tick_params(axis="x", labelsize=9)
+    ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+plt.show()
+```
+
+```{python}
+#| fig-width: 4.2
+#| fig-height: 4.2
+fig, ax = plt.subplots(figsize=(4.2, 4.2))
+mat = cm.to_numpy()
+ax.imshow(mat, cmap="Blues")
+for i in range(2):
+    for j in range(2):
+        ax.text(j, i, mat[i, j], ha="center", va="center", fontsize=18,
+                color="white" if mat[i, j] > mat.max() / 2 else "black")
+ax.set_xticks([0, 1], ["pred CH", "pred MM"]); ax.set_yticks([0, 1], ["true CH", "true MM"])
+ax.set_title("Test confusion matrix")
+fig.tight_layout()
+plt.show()
+```
+
+:::::
+
+<p class="note takeaway"><strong>Key takeaway:</strong> on the untouched test set, the Q2 model reaches a log loss of <strong>`{python} f"{test_ll:.3f}"`</strong> and an accuracy of <strong>`{python} pct(test_acc)`</strong>, almost the same as in cross-validation, so our model comparison was not overly optimistic. Most errors are MM buyers predicted as CH (`{python} int(cm.loc['true MM', 'pred CH'])` of `{python} int(cm.loc['true MM'].sum())`).</p>
+
+::::::
+
+# Conclusion {#conclusion}
+
+:::::: {.body .concl}
+
+<div>
+<h3 class="section-label">Findings</h3>
+<div class="conclusion-cards">
+<div class="conclusion-card">
+<strong>`{python} pct(test_ref_acc)` → `{python} pct(test_acc)`</strong>
+<p>Test accuracy of our model, compared with always guessing CH</p>
+<p class="card-detail">Log loss `{python} f"{test_ll:.3f}"` versus `{python} f"{test_ref_ll:.3f}"` for the baseline</p>
+</div>
+<div class="conclusion-card">
+<strong>× `{python} f"{or_10:.2f}"`</strong>
+<p>Change in the odds of buying CH when it becomes 10% more expensive than MM</p>
+<p class="card-detail">For a typical shopper, the chance drops from `{python} pct(p0)` to about `{python} pct(p1)`</p>
+</div>
+<div class="conclusion-card">
+<strong>`{python} n_models` models</strong>
+<p>None of the more complex models clearly beat the simple logistic regression</p>
+<p class="card-detail">Ridge, interactions, tree and random forest all scored within the noise</p>
+</div>
+</div>
+</div>
+<p class="note takeaway">Without loyalty data, prices, discounts and store explain part of the brand choice, and a simple logistic regression captures what there is to find.</p>
+<div>
+<h3 class="section-label">Limitations</h3>
+<div class="limit-chips">
+<div class="chip"><span class="limit-chip-title">Not causal</span><span class="limit-chip-detail">Prices were not set at random</span></div>
+<div class="chip"><span class="limit-chip-title">Repeat households</span><span class="limit-chip-detail">No customer ID, so results may be slightly optimistic</span></div>
+<div class="chip"><span class="limit-chip-title">`{python} n_ratios` price ratios, `{python} n_stores` stores</span><span class="limit-chip-detail">Little variation to learn from</span></div>
+<div class="chip"><span class="limit-chip-title">Small test set (`{python} len(y_test)`)</span><span class="limit-chip-detail">Accuracy uncertain by about ±`{python} f"{test_se_pts:.0f}"` points</span></div>
+</div>
+</div>
+
+::::::
+
+# Appendix {#appendix background-color="#f3f4f6"}
+
+Appendix slides for questions
+
+## A.1 Choices we made but did not present {#a.1-choices-we-made-but-did-not-present .smaller}
+
+- **Log loss as the main metric.** Accuracy only checks which side of 50% a prediction falls on, and simply guessing CH already gives `{python} pct(overall_ch)`. Log loss scores the predicted probabilities themselves and punishes confident mistakes heavily.
+- **Nested cross-validation.** `GridSearchCV`'s `best_score_` is the best of several settings, measured on the same folds that were used to pick it, so it is too optimistic. Tuning inside each outer training fold keeps the comparison with the untuned Q2 model fair.
+- **Two fits of the Q2 model.** We used `smf.logit` from `statsmodels` (as in the lectures) to get odds ratios and confidence intervals, and a scikit-learn pipeline for cross-validation. Both are unpenalised, and we checked that they give the same fitted probabilities.
+- **The baseline model.** The reference predictor is scikit-learn's `DummyClassifier(strategy="prior")`. It ignores the features and predicts the training fold's CH share for every purchase, which is the class-proportion reference the task suggests.
+- **No penalty in Q2.** A penalty shrinks the coefficients, so the odds ratios would no longer be the plain estimates.
+- **Store 1 as the reference.** Without a penalty, the five store dummies always add up to 1 and would duplicate the intercept, so one has to be dropped. The choice of reference only changes which store the others are compared with.
+- **Fixed settings.** The sample standard deviation (`ddof=1`), the 0.5 threshold for accuracy and seed `{python} SEED` were all fixed before we looked at any results.
+
+## A.2 Methods we deliberately left out {#a.2-methods-we-deliberately-left-out .smaller}
+
+- **`LoyalCH` and `WeekofPurchase`:** excluded by the scenario. Loyalty alone moves the given code's log loss from about `{python} f"{ablation_table.iloc[0]['CV log loss']:.2f}"` to `{python} f"{ablation_table.iloc[2]['CV log loss']:.2f}"`.
+- **Splitting by week:** this would be a stricter test of future weeks, but the task asks for random stratified folds, so we mention it as a limitation instead.
+- **Class weights or resampling:** the classes are only mildly imbalanced (`{python} f"{overall_ch*100:.0f}/{(1-overall_ch)*100:.0f}"`), and reweighting would push the predicted probabilities away from the true frequencies, which makes log loss worse.
+- **Feature selection:** we only have a few allowed features, so there is little to remove.
+- **Store × price interactions:** tree-based models pick these up automatically, and they did not beat the additive model.
+- **kNN and SVMs:** both need scaling and suit our few discrete feature values poorly, and kNN gives only coarse probabilities.
+- **Permutation importance:** the final model is a logistic regression, so its coefficients already show how much each feature matters.
+- **p-values:** we report 95% confidence intervals instead, and treat them as approximate because the same households probably appear many times.
+
+## A.3 Course concepts behind the analysis {#a.3-course-concepts-behind-the-analysis .smaller}
+
+- **Bias–variance:** a deep decision tree has high variance; limiting its depth and leaf size, or averaging many trees in a random forest, reduces it. The Q2 model already has low variance with `{python} len(oj_train)` training rows, which is why adding a penalty changed almost nothing.
+- **Data leakage:** if a scaler or encoder is fitted on all the data before cross-validation, information from the validation rows leaks into training. Putting these steps inside a pipeline prevents this.
+- **Odds and probabilities:** odds are p/(1−p). An odds ratio multiplies the odds, and how much the probability changes depends on where it starts: for a 10% more expensive CH, `{python} pct(p0)` becomes about `{python} pct(p1)`.
+- **Random forest vs bagging:** a random forest also considers only a random subset of the features at each split (by default the square root of their number), which makes the trees less alike than in plain bagging.
+- **Association vs causation:** the stores set prices and promotions themselves, so the data cannot show what a price change would cause.
+
+## A.4 Odds-ratio table (Q2) {#a.4-odds-ratio-table-q2 .smaller}
+
+```{python}
+format_table(or_table)
+```
+
+The table gives odds ratios per one unit of each variable. For `relative_price` that means multiplying the price ratio by e ≈ 2.7, and for the discounts it means \$1 off. Both are far outside our data, which is why the main slide uses a 10% price change and \$0.10 discount steps instead.
+
+## A.5 Full cross-validation results (Q3) {#a.5-full-cross-validation-results-q3 .smaller .scrollable}
+
+```{python}
+full_cv = q3_table.join(fold_comparison)
+full_cv["folds better than Q2"] = full_cv["folds better than Q2"].astype(int)
+full_cv.round(3).rename_axis(None)
+```
+
+
+## A.6 Hyperparameters chosen in each outer fold {#a.6-hyperparameters-chosen-in-each-outer-fold .smaller .scrollable}
+
+```{python}
+def show_params(params):
+    return ", ".join(f"{k}={v:.3g}" if isinstance(v, float) else f"{k}={v}" for k, v in params.items())
+pd.set_option("display.max_colwidth", None)
+pd.DataFrame({name: [show_params(p) for p in folds_] for name, folds_ in chosen.items()},
+             index=[f"Fold {i}" for i in range(1, cv.n_splits + 1)]).T
+```
+
+
+## A.7 Data checks {#a.7-data-checks .smaller .scrollable}
+
+::: {.columns}
+
+::: {.column width="50%"}
+
+**Excluded columns are exact functions of allowed ones**
+
+```{python}
+pd.Series(checks, name="holds for every row").to_frame()
+```
+
+:::
+
+::: {.column width="50%"}
+
+**Correlations with the target (y = 1 for CH)**
+
+```{python}
+target_corr.round(2).to_frame("r with CH")
+```
+
+:::
+
+:::
+
+
+The largest correlation between two features is `{python} f"{max_pairwise_corr:.2f}"`, well below the usual 0.95 warning level, so multicollinearity is not a problem.
+
+## A.8 The given code, annotated {#a.9-the-given-code-annotated .smaller}
+
+The numbers in the comments match the list of problems on the Q3 slide.
+
+```python
+X = df[["DiscCH", "DiscMM", "SpecialCH", "SpecialMM",
+        "StoreID", "LoyalCH"]].copy()              # (1) LoyalCH is ruled out
+X["relative_price"] = np.log(df["PriceCH"] / df["PriceMM"])
+X = pd.get_dummies(X, columns=["StoreID"],
+                   drop_first=True)                 # (6) encoded outside the pipeline
+model = make_pipeline(
+    PolynomialFeatures(2, include_bias=False),      # (5) squares and products of 0/1 dummies
+    StandardScaler(),                               #     also rescales the 0/1 dummies
+    LogisticRegression(max_iter=10000))
+search = GridSearchCV(model,
+    {"logisticregression__C": [0.01, 1, 100]},      # (4) coarse grid; best C on its edge
+    cv=StratifiedKFold(5, shuffle=True, random_state=42),
+    scoring="neg_log_loss")
+search.fit(X, df["Purchase"])                       # (2) all rows, duplicates kept, no test set
+                                                    # (6) target left as strings
+print("Expected log loss:", -search.best_score_)    # (3) best of the grid on the same folds
+```
+
+<p class="note takeaway"><strong>What the code does well:</strong> it tunes an L2 penalty with cross-validation on log loss, it scales the features inside the pipeline, and it drops one store dummy to avoid the dummy-variable trap.</p>
+
+## A.9 Tools and AI use {#a.9-tools-and-ai-use .smaller}
+
+<p class="note takeaway"><strong>AI use:</strong> We used AI as an assistant for this project: to help structure and style the slides (layout, CSS, chart formatting), to edit wording, and to help debug parts of the Python code. All analysis choices were made by us, and have been verified by us.</p>
+
+**Software:** Python with pandas and NumPy, `statsmodels` (`smf.logit`) for the Q2 odds ratios and confidence intervals, scikit-learn for pipelines, cross-validation and all Q3 models (including `DummyClassifier` as the baseline), and matplotlib for the charts. The slides were made with Quarto (revealjs).
+
+# Code appendix {#code-appendix background-color="#f3f4f6"}
+
+The key code behind each slide, with comments
+
+## B.1 Code: loading, cleaning and splitting {#b.1-code-loading-cleaning-and-splitting .smaller .code-slide}
+
+<a class="backlink" href="#from-raw-data-to-a-fair-comparison">← Back to the slide</a>
+
+```python
+oj_raw = pd.read_csv("OJ.csv")                          # 1,070 rows
+n_duplicates = oj_raw.duplicated().sum()                # 24 exact duplicate rows
+oj = oj_raw.drop_duplicates().reset_index(drop=True)    # keep one copy of each
+
+# relative price: log of the CH-to-MM list-price ratio
+oj["relative_price"] = np.log(oj["PriceCH"] / oj["PriceMM"])
+
+# target coded explicitly: 1 = CH, 0 = MM
+y = (oj["Purchase"] == "CH").astype(int)
+
+# stratified 80/20 split keeps the 61/39 CH/MM ratio in both parts
+oj_train, oj_test, y_train, y_test = train_test_split(
+    oj, y, test_size=0.2, stratify=y, random_state=SEED)
+
+# the same five stratified folds are reused for every model
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+```
+
+- Duplicates are removed **before** the split, so the same purchase cannot end up in both the training and the test set.
+- We code CH = 1 ourselves: with the raw text labels, scikit-learn sorts the classes alphabetically and `predict_proba[:, 1]` would be the probability of MM.
+- A fixed seed makes the split and the folds reproducible and identical for every model.
+
+## B.2 Code: purchases by store and special offers {#b.2-code-purchases-by-store-and-special-offers .smaller .code-slide}
+
+<a class="backlink" href="#store-matters-most-specials-work-as-expected">← Back to the slide</a>
+
+```python
+def share_plot(ax, column, title):
+    # share of CH and MM purchases within each level of `column`
+    shares = pd.crosstab(oj[column], oj["Purchase"], normalize="index")[["CH", "MM"]]
+    counts = oj[column].value_counts()                     # group sizes, shown under the bars
+    shares.plot(kind="bar", stacked=True, ax=ax, rot=0, width=0.7, legend=False)
+    ax.axhline(overall_ch, color="black", linestyle="--")  # overall CH share (61%)
+    ax.set(title=title, ylim=(0, 1))
+
+# one panel each for store, CH on special and MM on special
+share_plot(axes[0], "StoreID", "By store")
+share_plot(axes[1], "SpecialCH", "CH on special?")
+share_plot(axes[2], "SpecialMM", "MM on special?")
+
+# how often each brand is on special in each store
+specials_by_store = oj.groupby("StoreID")[["SpecialCH", "SpecialMM"]].mean()
+```
+
+- `normalize="index"` turns counts into shares within each store or offer group, so groups of different sizes can be compared.
+- `specials_by_store` shows that promotions are concentrated in some stores, which is why store and promotion effects overlap.
+
+## B.3 Code: relative price {#b.3-code-relative-price .smaller .code-slide}
+
+<a class="backlink" href="#relative-price-the-comparison-matters-not-the-level">← Back to the slide</a>
+
+```python
+# empirical log-odds of CH at each of the 22 distinct relative prices
+log_odds_by_price = (oj.groupby("relative_price")["Purchase"]
+                       .agg(ch_count=lambda v: (v == "CH").sum(), total_count="size")
+                       .reset_index())
+# adding 0.5 avoids log(0) when only one brand was bought at a price level
+log_odds_by_price["log_odds"] = np.log(
+    (log_odds_by_price["ch_count"] + 0.5) /
+    (log_odds_by_price["total_count"] - log_odds_by_price["ch_count"] + 0.5))
+
+# straight-line trend, weighted so that larger price groups count more
+slope, intercept = np.polyfit(log_odds_by_price["relative_price"],
+                              log_odds_by_price["log_odds"], 1,
+                              w=np.sqrt(log_odds_by_price["total_count"]))
+
+# correlation of each feature with the target (y = 1 for CH)
+corr = oj[corr_columns].assign(y_CH=(oj["Purchase"] == "CH").astype(int)).corr()
+target_corr = corr["y_CH"].drop("y_CH")
+```
+
+- Logistic regression assumes the log-odds change linearly with each feature, so we check this directly: the trend is roughly linear, but noisy.
+- The correlations show that CH's own price barely matters (r = +0.02), while the relative price does (r = −0.16).
+
+## B.4 Code: the Q2 logistic regression {#b.4-code-the-q2-logistic-regression .smaller .code-slide}
+
+<a class="backlink" href="#q2-a-10-dearer-ch-roughly-halves-its-odds">← Back to the slide</a>
+
+```python
+import statsmodels.formula.api as smf
+
+q2_train = X_train.assign(y=y_train)         # training rows only, y = 1 for CH
+# C(StoreID) treats store as categorical; store 1 is the reference level
+fit = smf.logit("y ~ relative_price + DiscCH + DiscMM + C(StoreID)",
+                data=q2_train).fit(disp=0)
+
+ci = fit.conf_int()                          # 95% confidence intervals
+or_table = pd.DataFrame({"odds ratio": np.exp(fit.params),
+                         "95% CI low": np.exp(ci[0]), "95% CI high": np.exp(ci[1])})
+
+# a 10% higher CH/MM price ratio adds log(1.1) to relative_price
+or_10 = np.exp(np.log(1.10) * fit.params["relative_price"])      # about 0.49
+
+# the same change in probability, for a shopper at the training CH share
+p0 = y_train.mean()
+odds1 = p0 / (1 - p0) * or_10
+p1 = odds1 / (1 + odds1)                                          # 61% → about 43%
+```
+
+- There is no penalty, so the coefficients are plain maximum-likelihood estimates and exp(coefficient) is an odds ratio.
+- The table's odds ratios are per one unit, which is far outside our data, so we rescale to a 10% price change and \$0.10 discount steps.
+
+## B.5 Code: Q2 cross-validation and baseline {#b.5-code-q2-cross-validation-and-baseline .smaller .code-slide}
+
+<a class="backlink" href="#q2-clearly-better-than-the-reference-but-modest">← Back to the slide</a>
+
+```python
+# one-hot encoding inside the pipeline, so it is refitted on each training fold
+pre = ColumnTransformer([("store", OneHotEncoder(drop="first"), ["StoreID"])],
+                        remainder="passthrough")
+q2_logit = Pipeline([("pre", pre),
+                     ("clf", LogisticRegression(C=np.inf, max_iter=10_000))])  # no penalty
+
+# baseline: predicts the training fold's CH share for every purchase
+reference = DummyClassifier(strategy="prior")
+
+for name, model in [("Logistic regression", q2_logit),
+                    ("Reference (class proportions)", reference)]:
+    s = cross_validate(model, X_train, y_train, cv=cv,         # the same 5 folds
+                       scoring=["neg_log_loss", "accuracy"])
+    ll, acc = -s["test_neg_log_loss"], s["test_accuracy"]      # flip the sign back
+    # we report the mean and sample SD (ddof=1) over the five folds
+```
+
+- `neg_log_loss` scores the predicted **probabilities**, not just the predicted labels.
+- Using the same folds for both models lets us compare them fold by fold: the logistic regression is better in all five.
+
+## B.6 Code: testing the given code {#b.6-code-testing-the-given-code .smaller .code-slide}
+
+<a class="backlink" href="#q3-the-given-codes-score-of-0.41-cannot-be-trusted">← Back to the slide</a>
+
+```python
+def given_code(data, cols, grid=(0.01, 1, 100)):
+    # the given workflow, unchanged, run on `data` with the columns `cols`
+    X = data[cols].copy()
+    X["relative_price"] = np.log(data["PriceCH"] / data["PriceMM"])
+    X = pd.get_dummies(X, columns=["StoreID"], drop_first=True)
+    model = make_pipeline(PolynomialFeatures(2, include_bias=False),
+                          StandardScaler(), LogisticRegression(max_iter=10000))
+    search = GridSearchCV(model, {"logisticregression__C": list(grid)},
+                          cv=StratifiedKFold(5, shuffle=True, random_state=42),
+                          scoring="neg_log_loss")
+    search.fit(X, data["Purchase"])
+    return search, X
+
+# remove one problem at a time and record the reported CV log loss
+for label, data, cols in [("As given",           df_raw,   given_cols),
+                          ("Duplicates removed", df_dedup, given_cols),
+                          ("LoyalCH dropped",    df_dedup, allowed_cols)]:
+    s, _ = given_code(data, cols)
+    print(label, -s.best_score_)                  # 0.41 → 0.41 → 0.58
+```
+
+- Removing the duplicates barely changes the score; dropping `LoyalCH` raises it from 0.41 to 0.58, so the variable we may not use explains the low score.
+- The full given code, with each problem marked, is on slide A.8.
+
+## B.7 Code: corrected preprocessing {#b.7-code-corrected-preprocessing .smaller .code-slide}
+
+<a class="backlink" href="#q3-corrected-workflow">← Back to the slide</a>
+
+```python
+num_cols, bin_cols, cat_cols = ["relative_price", "DiscCH", "DiscMM"], \
+                               ["SpecialCH", "SpecialMM"], ["StoreID"]
+
+# linear models: scale numbers, pass the 0/1 specials through, one-hot encode store
+pre_linear = ColumnTransformer([
+    ("num", StandardScaler(), num_cols),
+    ("bin", "passthrough", bin_cols),
+    ("cat", OneHotEncoder(drop="first", sparse_output=False), cat_cols)])
+
+# interactions only between the continuous features, so 0/1 columns are never squared
+pre_poly = ColumnTransformer([
+    ("poly_num", Pipeline([
+        ("poly", PolynomialFeatures(degree=2, interaction_only=True, include_bias=False)),
+        ("scaler", StandardScaler())]), num_cols),
+    ("bin", "passthrough", bin_cols),
+    ("cat", OneHotEncoder(drop="first", sparse_output=False), cat_cols)])
+
+# trees: no scaling or polynomial terms needed
+pre_tree = ColumnTransformer([
+    ("cat", OneHotEncoder(drop="first", sparse_output=False), cat_cols),
+    ("pass", "passthrough", num_cols + bin_cols)])
+```
+
+- Each preprocessor is a step **inside** a pipeline, so encoding and scaling are learned from the training folds only.
+- Unlike the given code, the dummies are never squared or scaled, and only the penalised models are standardised.
+
+## B.8 Code: candidate models and nested CV {#b.8-code-candidate-models-and-nested-cv .smaller .code-slide}
+
+<a class="backlink" href="#q3-every-sensible-model-lands-within-noise-of-q2">← Back to the slide</a>
+
+```python
+c_grid = {"clf__C": [0.001, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0, 10.0]}   # finer than the given grid
+def tuned(pipe, grid):                       # inner CV: choose the tuning parameters
+    return GridSearchCV(pipe, param_grid=grid, cv=cv, scoring="neg_log_loss")
+
+models = {
+    "Reference (class proportions)": DummyClassifier(strategy="prior"),
+    "Q2 logit (unpenalised)": m_q2,          # relative price, discounts, one-hot store
+    "Ridge logit": tuned(Pipeline([("pre", pre_linear), ("clf", LogisticRegression())]), c_grid),
+    "Ridge logit with interactions": tuned(Pipeline([("pre", pre_poly), ("clf", LogisticRegression())]), c_grid),
+    "Decision tree": tuned(Pipeline([("pre", pre_tree), ("clf", DecisionTreeClassifier())]),
+                           {"clf__max_depth": [2, 3, 4, 5], "clf__min_samples_leaf": [10, 20, 30]}),
+    "Random forest": tuned(Pipeline([("pre", pre_tree), ("clf", RandomForestClassifier(n_estimators=200))]),
+                           {"clf__min_samples_leaf": [10, 20, 40]}),
+}
+
+# outer CV: every tuned model is re-tuned inside each of the same five training folds
+for name, model in models.items():
+    s = cross_validate(model, Xtr, y_train, cv=cv, scoring=["neg_log_loss", "accuracy"])
+```
+
+- Because tuning happens inside each outer training fold (nested CV), the outer scores are not inflated by the tuning and can be compared fairly with the untuned Q2 model.
+- Condensed for the slide: the real code also sets `random_state=SEED` and `max_iter=10000`.
+
+## B.9 Code: final test evaluation {#b.9-code-final-test-evaluation .smaller .code-slide}
+
+<a class="backlink" href="#final-model-on-the-untouched-test-set">← Back to the slide</a>
+
+```python
+# fit the chosen Q2 model once on all 836 training rows
+final = models["Q2 logit (unpenalised)"].fit(Xtr, y_train)
+ref = DummyClassifier(strategy="prior").fit(Xtr, y_train)
+
+for name, m in [("Q2 logit (final model)", final),
+                ("Reference (class proportions)", ref)]:
+    p = m.predict_proba(Xte)[:, 1]                       # P(CH) for each test purchase
+    test_ll = log_loss(y_test, p)                        # scores the probabilities
+    test_acc = accuracy_score(y_test, (p >= 0.5).astype(int))   # 0.5 threshold
+
+# confusion matrix with CH (1) listed first
+p_final = final.predict_proba(Xte)[:, 1]
+cm = confusion_matrix(y_test, (p_final >= 0.5).astype(int), labels=[1, 0])
+```
+
+- This is the only place the test set is used, after the final model was chosen on cross-validation alone.
+- The confusion matrix shows where the errors are: most are MM buyers predicted as CH.
